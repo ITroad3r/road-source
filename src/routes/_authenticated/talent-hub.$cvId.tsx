@@ -394,15 +394,15 @@ function CandidateDetail() {
                 </Select>
               ) : <span className="text-sm capitalize">{cv.engagement_preference ?? "—"}</span>}
             </Field>
-            <Field label={tx("Daily rate (€)", "TJM (€)")}>
+            <Field label={tx("Daily rate (MAD)", "TJM (MAD)")}>
               {editing
                 ? <Input type="number" min={0} value={form.daily_rate} onChange={(e) => setForm({ ...form, daily_rate: e.target.value })} />
-                : <span className="text-sm">{cv.daily_rate != null ? `€${cv.daily_rate}` : "—"}</span>}
+                : <span className="text-sm">{cv.daily_rate != null ? `MAD ${cv.daily_rate}` : "—"}</span>}
             </Field>
-            <Field label={tx("Salary expectation (€)", "Prétention salariale (€)")}>
+            <Field label={tx("Salary expectation (MAD)", "Prétention salariale (MAD)")}>
               {editing
                 ? <Input type="number" min={0} value={form.salary_expectation} onChange={(e) => setForm({ ...form, salary_expectation: e.target.value })} />
-                : <span className="text-sm">{cv.salary_expectation != null ? `€${cv.salary_expectation}` : "—"}</span>}
+                : <span className="text-sm">{cv.salary_expectation != null ? `MAD ${cv.salary_expectation}` : "—"}</span>}
             </Field>
           </div>
 

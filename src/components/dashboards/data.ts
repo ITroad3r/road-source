@@ -44,7 +44,7 @@ export function useDashFinancials(roles: readonly string[]) {
     staleTime: 30_000,
     queryFn: async () => {
       const { data, error } = await supabase.from("candidate_financials")
-        .select("demand_candidate_id,client_rate,candidate_rate,tjm_status,amendment_pending,placement_date,contract_duration_months");
+        .select("demand_candidate_id,client_rate,candidate_rate,currency,tjm_status,amendment_pending,placement_date,contract_duration_months");
       if (error) throw error;
       return data as Fin[];
     },

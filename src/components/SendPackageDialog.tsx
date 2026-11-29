@@ -89,7 +89,7 @@ export function SendPackageDialog({
             <td style="padding:8px;border:1px solid #e5e7eb;"><strong>${escape(cv.full_name)}</strong>${cv.headline ? `<br/><span style="color:#6b7280;font-size:12px;">${escape(cv.headline)}</span>` : ""}</td>
             <td style="padding:8px;border:1px solid #e5e7eb;">${cv.seniority ? escape(cv.seniority) : "—"}${cv.years_experience != null ? ` · ${cv.years_experience}y` : ""}</td>
             <td style="padding:8px;border:1px solid #e5e7eb;">${cv.location ? escape(cv.location) : "—"}</td>
-            <td style="padding:8px;border:1px solid #e5e7eb;">${cv.daily_rate != null ? `€${cv.daily_rate}/d` : "—"}</td>
+            <td style="padding:8px;border:1px solid #e5e7eb;">${cv.daily_rate != null ? `MAD ${cv.daily_rate}/d` : "—"}</td>
             <td style="padding:8px;border:1px solid #e5e7eb;">${(cv.skills ?? []).slice(0, 6).map(escape).join(", ") || "—"}</td>
             <td style="padding:8px;border:1px solid #e5e7eb;">${cvLink ? `<a href="${cvLink}">CV</a>` : "—"}${cv.linkedin_url ? ` · <a href="${escape(cv.linkedin_url)}">LinkedIn</a>` : ""}</td>
           </tr>`;
@@ -116,7 +116,7 @@ export function SendPackageDialog({
         const cv = c.cv!;
         const parts = [
           `• ${cv.full_name}${cv.headline ? ` — ${cv.headline}` : ""}`,
-          `  ${cv.seniority ?? "—"}${cv.years_experience != null ? ` · ${cv.years_experience}y` : ""} · ${cv.location ?? "—"}${cv.daily_rate != null ? ` · €${cv.daily_rate}/d` : ""}`,
+          `  ${cv.seniority ?? "—"}${cv.years_experience != null ? ` · ${cv.years_experience}y` : ""} · ${cv.location ?? "—"}${cv.daily_rate != null ? ` · MAD ${cv.daily_rate}/d` : ""}`,
           (cv.skills ?? []).length ? `  ${tx("Skills", "Compétences")} : ${(cv.skills ?? []).slice(0, 8).join(", ")}` : null,
           cvLink ? `  CV: ${cvLink}` : null,
           cv.linkedin_url ? `  LinkedIn: ${cv.linkedin_url}` : null,

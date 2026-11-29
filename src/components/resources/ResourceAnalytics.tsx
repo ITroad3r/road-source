@@ -6,6 +6,8 @@ import { Label } from "@/components/ui/label";
 import { StatCard, Panel } from "@/components/dashboards/shared";
 import { useTx } from "@/hooks/use-tx";
 import { monthlySeries, summarize, monthlyFigures, isActiveOn, type ResourceLike } from "@/lib/active-resources";
+import { AnalyticsCurrencyControl } from "@/components/AnalyticsCurrencyControl";
+import type { useAnalyticsCurrency } from "@/hooks/use-analytics-currency";
 
 type Row = ResourceLike & { id: string; clientName: string };
 
@@ -17,7 +19,7 @@ function defaultRange() {
 }
 
 /** CEO-only analytics board: headcount flow and recurring monthly money. */
-export function ResourceAnalytics({ rows }: { rows: Row[] }) {
+export function ResourceAnalytics({ rows, fx }: { rows: Row[]; fx: ReturnType<typeof useAnalyticsCurrency> }) {
   const { tx, locale } = useTx();
   const [range, setRange] = useState(defaultRange);
   const today = new Date().toISOString().slice(0, 10);
@@ -25,9 +27,11 @@ export function ResourceAnalytics({ rows }: { rows: Row[] }) {
   const to = range.from <= range.to ? range.to : range.from;
   const series = useMemo(() => monthlySeries(rows, from, to), [rows, from, to]);
   const s = useMemo(() => summarize(series, rows, today), [series, rows, today]);
-  const money = (n: number) => new Intl.NumberFormat(locale, { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
+  const money = fx.money;
   const monthLabel = (k: string) => new Date(`${k}-01T00:00:00`).toLocaleDateString(locale, { month: "short", year: "2-digit" });
   const chart = series.map((p) => ({ ...p, label: monthLabel(p.month), leftNeg: -p.left }));
+  const moneyChart = chart.map((p) => ({ ...p, revenue: fx.convert(p.revenue), cost: fx.convert(p.cost), profit: fx.convert(p.profit) }));
+  const chartMoney = (n: number) => new Intl.NumberFormat(locale, { style: "currency", currency: fx.currency, currencyDisplay: "code", maximumFractionDigits: 2 }).format(n);
   const byClient = useMemo(() => {
     const m = new Map<string, { client: string; people: number; profit: number }>();
     for (const r of rows) {
@@ -40,6 +44,7 @@ export function ResourceAnalytics({ rows }: { rows: Row[] }) {
 
   return (
     <section className="space-y-4" aria-label={tx("Analytics", "Analyses")}>
+      <AnalyticsCurrencyControl {...fx} />
       <div className="flex flex-wrap items-end gap-3">
         <div><Label htmlFor="ar-from" className="text-xs">{tx("From", "Du")}</Label><Input id="ar-from" type="month" value={range.from} onChange={(e) => e.target.value && setRange((r) => ({ ...r, from: e.target.value }))} className="w-40" /></div>
         <div><Label htmlFor="ar-to" className="text-xs">{tx("To", "Au")}</Label><Input id="ar-to" type="month" value={range.to} onChange={(e) => e.target.value && setRange((r) => ({ ...r, to: e.target.value }))} className="w-40" /></div>
@@ -67,9 +72,9 @@ export function ResourceAnalytics({ rows }: { rows: Row[] }) {
         </Panel>
         <Panel title={tx("Monthly revenue, cost and profit", "CA, coût et marge mensuels")} icon={Euro}>
           <div className="h-64 p-3"><ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chart}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+            <BarChart data={moneyChart}><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
               <XAxis dataKey="label" fontSize={11} stroke="var(--muted-foreground)" /><YAxis fontSize={11} stroke="var(--muted-foreground)" tickFormatter={(v: number) => `${Math.round(v / 1000)}k`} />
-              <Tooltip formatter={(v: number) => money(v)} /><Legend />
+              <Tooltip formatter={(v: number) => chartMoney(v)} /><Legend />
               <Bar dataKey="revenue" name={tx("Revenue", "CA")} fill="var(--chart-1)" />
               <Bar dataKey="cost" name={tx("Cost", "Coût")} fill="var(--chart-4)" />
               <Bar dataKey="profit" name={tx("Profit", "Marge")} fill="var(--chart-2)" />
@@ -78,10 +83,10 @@ export function ResourceAnalytics({ rows }: { rows: Row[] }) {
       </div>
       <Panel title={tx("Active resources and monthly profit by client", "Ressources actives et marge mensuelle par client")} icon={TrendingUp} empty={byClient.length === 0}>
         <div className="p-3" style={{ height: Math.max(160, byClient.length * 36 + 40) }}><ResponsiveContainer width="100%" height="100%">
-          <BarChart data={byClient} layout="vertical"><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+          <BarChart data={byClient.map((p) => ({ ...p, profit: fx.convert(p.profit) }))} layout="vertical"><CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
             <XAxis type="number" fontSize={11} stroke="var(--muted-foreground)" tickFormatter={(v: number) => `${Math.round(v / 1000)}k`} />
             <YAxis type="category" dataKey="client" width={140} fontSize={11} stroke="var(--muted-foreground)" />
-            <Tooltip formatter={(v: number, n: string) => (n === "people" ? v : money(v))} />
+            <Tooltip formatter={(v: number, n: string) => (n === "people" ? v : chartMoney(v))} />
             <Bar dataKey="profit" name={tx("Monthly profit", "Marge mensuelle")} fill="var(--primary)" radius={[0, 4, 4, 0]} />
           </BarChart></ResponsiveContainer></div>
       </Panel>

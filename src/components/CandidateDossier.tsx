@@ -123,7 +123,7 @@ function DossierForm({ dcId, name, canEdit, initialSection, initial }: { dcId: s
           {field("current_contract_type",text("Current contract type","Type de contrat actuel"))}
           {select("current_pay_type",text("Current remuneration type","Type de rémunération actuelle"),[["salary",text(tx("Salary", "Salaire"),"Salaire")],["tjm","TJM"]])}
           {field("current_pay",text("Current salary / TJM","Salaire actuel / TJM"),"number")}
-          {field("currency",text("Currency","Devise"))}
+          <div className="space-y-1.5"><Label htmlFor={`${dcId}-currency`}>{text("Currency","Devise")}</Label><Input id={`${dcId}-currency`} value={draft.currency ?? "MAD"} readOnly /></div>
           {field("country",text("Country","Pays"))}{field("city",text("City","Ville"))}
         </div>
         {observations("contact_observations")}

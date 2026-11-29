@@ -133,7 +133,7 @@ export function PipelineKanban({
                       </div>
                       <div className="flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground">
                         {dc.cv?.seniority && <span className="capitalize">{dc.cv.seniority}</span>}
-                        {dc.cv?.daily_rate != null && <span>· €{dc.cv.daily_rate}/d</span>}
+                        {dc.cv?.daily_rate != null && <span>· MAD {dc.cv.daily_rate}/d</span>}
                       </div>
                       {dc.cv?.skills && dc.cv.skills.length > 0 && (
                         <div className="flex flex-wrap gap-1">

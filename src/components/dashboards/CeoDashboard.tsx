@@ -8,6 +8,8 @@ import { Briefcase, Activity, Trophy, Euro, Percent, CheckCircle2, Eye, Users } 
 import { financialKpis, conversion, hrbpKpis, pipelineDistribution, monthlyTrend, ACTIVE_LIFECYCLES, placementStats } from "@/lib/dashboard-kpis";
 import { StatCard, DashHeader, Panel } from "./shared";
 import { useDashDemands, useDashCandidates, useDashFinancials } from "./data";
+import { useAnalyticsCurrency } from "@/hooks/use-analytics-currency";
+import { AnalyticsCurrencyControl } from "@/components/AnalyticsCurrencyControl";
 
 const STAGES = ["identified", "contacted", "screened", "submitted", "client_interview", "offer", "placed", "rejected", "withdrawn"] as const;
 const PERIODS = ["all", "30", "90", "365"] as const;
@@ -15,6 +17,7 @@ const PERIODS = ["all", "30", "90", "365"] as const;
 // CEO workspace: strictly read-only (no action buttons). Every figure is computed from rows RLS returns.
 export function CeoDashboard({ fullName, roles }: { fullName: string | null; roles: string[] }) {
   const { t } = useTranslation();
+  const fx = useAnalyticsCurrency();
   const demandsQ = useDashDemands();
   const candsQ = useDashCandidates();
   const finsQ = useDashFinancials(roles);
@@ -39,7 +42,10 @@ export function CeoDashboard({ fullName, roles }: { fullName: string | null; rol
   }, [demandsQ.data, candsQ.data, finsQ.data, period, client, demand]);
 
   const loading = demandsQ.isLoading || candsQ.isLoading || finsQ.isLoading;
-  const fk = financialKpis(fins);
+  const fk = financialKpis(fins.map((f) => ({ ...f,
+    client_rate: f.client_rate == null ? null : fx.toMad(f.client_rate, f.currency),
+    candidate_rate: f.candidate_rate == null ? null : fx.toMad(f.candidate_rate, f.currency),
+  })));
   const conv = conversion(cands);
   const h = hrbpKpis(cands);
   const p = placementStats(cands);
@@ -47,7 +53,7 @@ export function CeoDashboard({ fullName, roles }: { fullName: string | null; rol
   const trend = monthlyTrend(demands, cands, new Date());
   const v = (x: number | string) => (loading ? "…" : x);
   const na = t("dash.na");
-  const money = (n: number | null) => (n == null ? na : `€${n.toLocaleString()}`);
+  const money = (n: number | null) => (n == null ? na : fx.money(n));
   const demandOpts = (demandsQ.data ?? []).filter((d) => client === "all" || d.client_id === client);
 
   return (
@@ -55,6 +61,7 @@ export function CeoDashboard({ fullName, roles }: { fullName: string | null; rol
       <DashHeader title={t("dash.ceo.title", { name: fullName?.split(" ")[0] ?? "" })} subtitle={t("dash.ceo.subtitle")}>
         <Badge variant="outline" className="gap-1 h-8"><Eye className="h-3.5 w-3.5" />{t("dash.readOnly")}</Badge>
       </DashHeader>
+      <AnalyticsCurrencyControl {...fx} />
 
       <Card>
         <CardContent className="p-3 grid grid-cols-1 sm:grid-cols-3 gap-2">

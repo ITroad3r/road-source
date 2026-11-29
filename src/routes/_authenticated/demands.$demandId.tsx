@@ -415,8 +415,8 @@ function DemandDetail() {
                         {cv.location && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{cv.location}</span>}
                         {cv.years_experience != null && <span>{cv.years_experience} yrs</span>}
                         {cv.seniority && <span className="capitalize">{cv.seniority}</span>}
-                        {cv.daily_rate != null && <span>TJM: €{cv.daily_rate}</span>}
-                        {cv.salary_expectation != null && <span>Salary: €{cv.salary_expectation}</span>}
+                        {cv.daily_rate != null && <span>TJM: MAD {cv.daily_rate}</span>}
+                        {cv.salary_expectation != null && <span>{tx("Salary", "Salaire")}: MAD {cv.salary_expectation}</span>}
                       </div>
                       <div className="grid gap-3 sm:grid-cols-2">
                         <div className="flex flex-wrap gap-2 sm:col-span-2">

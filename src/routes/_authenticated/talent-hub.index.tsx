@@ -195,8 +195,8 @@ function TalentHub() {
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
                 {c.location && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{c.location}</span>}
                 {c.years_experience != null && <span>{c.years_experience} {tx("yrs exp", "ans d'exp.")}</span>}
-                {c.daily_rate != null && <span>TJM: €{c.daily_rate}</span>}
-                {c.salary_expectation != null && <span>Salary: €{c.salary_expectation}</span>}
+                {c.daily_rate != null && <span>TJM: MAD {c.daily_rate}</span>}
+                {c.salary_expectation != null && <span>{tx("Salary", "Salaire")}: MAD {c.salary_expectation}</span>}
               </div>
 
               <div className="flex items-center gap-3 pt-1 text-sm">

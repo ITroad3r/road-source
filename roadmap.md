@@ -76,3 +76,8 @@
 - [x] HRBP or the assigned Sourceur can revise contract type, salary/TJM and currency; only HRBP validates and resubmits.
 - [x] Verify role restrictions, notifications, revision history and the complete approval loop with real accounts (28 checks).
 - [x] Verify FR/EN desktop and mobile compensation screens (4 signed-in scenarios); 71 unit tests, typecheck and preview build pass.
+
+## MAD currency and analytics conversion
+- [ ] Default new money inputs and database currency defaults to MAD; preserve historical amounts.
+- [ ] Add dated EUR/USD conversion controls to financial analytics and reports, in EN/FR.
+- [ ] Test currency rules and verify signed-in analytics and inputs.

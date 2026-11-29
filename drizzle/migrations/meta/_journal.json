@@ -218,6 +218,13 @@
       "when": 1795784145765,
       "tag": "0030_active_resources",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1795942017912,
+      "tag": "0031_mad_currency_defaults",
+      "breakpoints": true
     }
   ]
 }

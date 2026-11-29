@@ -6,6 +6,7 @@ export type Cand = {
 };
 export type Fin = {
   demand_candidate_id: string; client_rate: number | null; candidate_rate: number | null;
+  currency?: string | null;
   tjm_status: "draft" | "approved"; amendment_pending: boolean; placement_date: string | null;
   contract_duration_months: number | null;
 };

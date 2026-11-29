@@ -22,6 +22,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { DashHeader } from "@/components/dashboards/shared";
 import { ResourceAnalytics } from "@/components/resources/ResourceAnalytics";
 import { isActiveOn, monthlyFigures, type PayType, type ResourceFinancials } from "@/lib/active-resources";
+import { useAnalyticsCurrency } from "@/hooks/use-analytics-currency";
+import { formatMoney } from "@/lib/currency";
 
 export const Route = createFileRoute("/_authenticated/active-resources")({
   ssr: false,
@@ -54,6 +56,7 @@ function ActiveResourcesAccess() {
 
 function ActiveResourcesPage({ canFin, canAnalytics }: { canFin: boolean; canAnalytics: boolean }) {
   const { tx, locale } = useTx();
+  const fx = useAnalyticsCurrency(canFin);
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
   const [client, setClient] = useState("all");
@@ -116,7 +119,7 @@ function ActiveResourcesPage({ canFin, canAnalytics }: { canFin: boolean; canAna
   });
 
   const fmtDate = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString(locale);
-  const money = (n: number, cur = "EUR") => new Intl.NumberFormat(locale, { style: "currency", currency: cur, maximumFractionDigits: 0 }).format(n);
+  const money = (n: number, cur = "MAD") => canAnalytics ? fx.money(fx.toMad(n, cur)) : formatMoney(fx.toMad(n, cur), locale);
   const contractLabel = (c: ContractType | null) => c === "cdi" ? "CDI" : c === "cdd" ? "CDD" : c === "freelance" ? "Freelance" : "—";
 
   return (
@@ -125,7 +128,11 @@ function ActiveResourcesPage({ canFin, canAnalytics }: { canFin: boolean; canAna
         <Button onClick={() => { setEditing(null); setOpen(true); }}><Plus className="h-4 w-4 mr-1" />{tx("Add resource", "Ajouter une ressource")}</Button>
       </DashHeader>
 
-      {canAnalytics && <ResourceAnalytics rows={rows.map((r) => ({ id: r.id, client_id: r.client_id, clientName: r.clients?.name ?? "—", start_date: r.start_date, end_date: r.end_date, fin: finOf(r.id) }))} />}
+      {canAnalytics && <ResourceAnalytics fx={fx} rows={rows.map((r) => {
+        const fin = finOf(r.id);
+        return { id: r.id, client_id: r.client_id, clientName: r.clients?.name ?? "—", start_date: r.start_date, end_date: r.end_date,
+          fin: fin ? { ...fin, currency: "MAD", cost_amount: fin.cost_amount == null ? null : fx.toMad(fin.cost_amount, fin.currency), sell_amount: fin.sell_amount == null ? null : fx.toMad(fin.sell_amount, fin.currency) } : null };
+      })} />}
 
       <Card><CardContent className="p-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px_180px]">
         <div className="relative"><Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -162,7 +169,7 @@ function ActiveResourcesPage({ canFin, canAnalytics }: { canFin: boolean; canAna
             : resources.isError ? <TableRow><TableCell colSpan={9} className="text-destructive">{tx("Could not load resources.", "Impossible de charger les ressources.")}</TableCell></TableRow>
             : filtered.length === 0 ? <TableRow><TableCell colSpan={9} className="text-center text-muted-foreground py-8">{tx("No resources match your filters.", "Aucune ressource ne correspond à vos filtres.")}</TableCell></TableRow>
             : filtered.map((r) => {
-              const f = finOf(r.id); const m = monthlyFigures(f); const cur = f?.currency ?? "EUR";
+              const f = finOf(r.id); const m = monthlyFigures(f); const cur = f?.currency ?? "MAD";
               const left = !(isActiveOn(r, today) || r.start_date > today);
               return (
                 <TableRow key={r.id}>
@@ -208,7 +215,7 @@ function ResourceDialog({ open, onOpenChange, editing, fin, canFin, clients }: {
   const init = () => ({
     full_name: editing?.full_name ?? "", client_id: editing?.client_id ?? "", job_title: editing?.job_title ?? "", email: editing?.email ?? "", phone: editing?.phone ?? "",
     start_date: editing?.start_date ?? new Date().toISOString().slice(0, 10), end_date: editing?.end_date ?? "", contract_type: (editing?.contract_type ?? "none") as ContractType | "none", notes: editing?.notes ?? "",
-    pay_type: (fin?.pay_type ?? "monthly") as PayType, cost: fin?.cost_amount != null ? String(fin.cost_amount) : "", sell: fin?.sell_amount != null ? String(fin.sell_amount) : "", currency: fin?.currency ?? "EUR",
+    pay_type: (fin?.pay_type ?? "monthly") as PayType, cost: fin?.cost_amount != null ? String(fin.cost_amount) : "", sell: fin?.sell_amount != null ? String(fin.sell_amount) : "", currency: fin?.currency ?? "MAD",
   });
   const [form, setForm] = useState(init);
   const [lastKey, setLastKey] = useState<string | null>(null);
@@ -282,7 +289,7 @@ function ResourceDialog({ open, onOpenChange, editing, fin, canFin, clients }: {
               <div className="space-y-1.5"><Label>{tx("Pay basis", "Base de rémunération")}</Label>
                 <Select value={form.pay_type} onValueChange={(v) => set("pay_type", v as PayType)}><SelectTrigger aria-label={tx("Pay basis", "Base de rémunération")}><SelectValue /></SelectTrigger>
                   <SelectContent><SelectItem value="monthly">{tx("Monthly salary", "Salaire mensuel")}</SelectItem><SelectItem value="daily">{tx("Daily rate (TJM)", "Taux journalier (TJM)")}</SelectItem></SelectContent></Select></div>
-              <div className="space-y-1.5"><Label htmlFor="r-cur">{tx("Currency", "Devise")}</Label><Input id="r-cur" maxLength={3} value={form.currency} onChange={(e) => set("currency", e.target.value.toUpperCase())} /></div>
+              <div className="space-y-1.5"><Label htmlFor="r-cur">{tx("Currency", "Devise")}</Label><Input id="r-cur" value={form.currency} readOnly /></div>
               <div className="space-y-1.5"><Label htmlFor="r-cost">{tx("What we pay", "Ce que nous payons")} ({unit})</Label><Input id="r-cost" type="number" min="0" step="any" value={form.cost} onChange={(e) => set("cost", e.target.value)} /></div>
               <div className="space-y-1.5"><Label htmlFor="r-sell">{tx("Selling price to client", "Prix de vente au client")} ({unit})</Label><Input id="r-sell" type="number" min="0" step="any" value={form.sell} onChange={(e) => set("sell", e.target.value)} /></div>
               {form.pay_type === "daily" && <p className="sm:col-span-2 text-xs text-muted-foreground">{tx("Daily rates are counted as 20 working days per month.", "Les taux journaliers comptent 20 jours ouvrés par mois.")}</p>}

@@ -12,10 +12,10 @@ export type CompAction =
   | "save_draft" | "submit" | "save_renegotiation" | "manager_review" | "forward" | "return_to_sourceur"
   | "approve" | "reject" | "return_to_manager" | "reopen" | "request_alternatives" | "request_reconsideration" | "start_amendment";
 
-/** Allowed currencies (mirrors the database check); EUR is the default. */
-export const CURRENCIES = ["EUR", "MAD", "USD", "GBP", "CHF"] as const;
+/** Allowed currencies (mirrors the database check); MAD is the default; other codes remain supported for historical records. */
+export const CURRENCIES = ["MAD", "EUR", "USD", "GBP", "CHF"] as const;
 export type Currency = (typeof CURRENCIES)[number];
-export const DEFAULT_CURRENCY: Currency = "EUR";
+export const DEFAULT_CURRENCY: Currency = "MAD";
 export function isAllowedCurrency(c: string | null | undefined): c is Currency {
   return !!c && (CURRENCIES as readonly string[]).includes(c);
 }

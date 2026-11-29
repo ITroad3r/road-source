@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import {
-  CONTRACT_TYPES, CURRENCIES, COMMENT_REQUIRED, blockedBySeparationOfDuties, allowedActions, currentValues, frequencyFor, parseAmount, validateProposal,
+  CONTRACT_TYPES, COMMENT_REQUIRED, blockedBySeparationOfDuties, allowedActions, currentValues, frequencyFor, parseAmount, validateProposal,
   type CompAction, type CompStatus, type ContractType, type ProposalLike,
 } from "@/lib/compensation";
 
@@ -34,7 +34,7 @@ export const COMP_STATUS_COLORS: Record<CompStatus | "none", string> = {
 
 export function useMoney() {
   const { t, i18n } = useTranslation();
-  return (amount: number | null | undefined, type: ContractType | null | undefined, currency = "EUR") => {
+  return (amount: number | null | undefined, type: ContractType | null | undefined, currency = "MAD") => {
     if (amount == null) return "—";
     const v = new Intl.NumberFormat(i18n.language?.startsWith("fr") ? "fr-FR" : "en-GB", { style: "currency", currency, maximumFractionDigits: 2 }).format(Number(amount));
     const f = frequencyFor(type);
@@ -108,14 +108,14 @@ export function CompensationDialog({ open, onOpenChange, dcId, candidateName, ro
   const cur = currentValues(p);
   const [type, setType] = useState<ContractType | "">("");
   const [amount, setAmount] = useState("");
-  const [currency, setCurrency] = useState("EUR");
+  const [currency, setCurrency] = useState("MAD");
   const [pending, setPending] = useState<CompAction | null>(null);
   const [comment, setComment] = useState("");
   const [busy, setBusy] = useState(false);
   const [formErr, setFormErr] = useState<string | null>(null);
 
   useEffect(() => {
-    setType(cur.type ?? ""); setAmount(cur.amount != null ? String(cur.amount) : ""); setCurrency(p?.currency ?? "EUR"); setFormErr(null);
+    setType(cur.type ?? ""); setAmount(cur.amount != null ? String(cur.amount) : ""); setCurrency(p?.currency ?? "MAD"); setFormErr(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p?.version, p?.status]);
 
@@ -147,7 +147,7 @@ export function CompensationDialog({ open, onOpenChange, dcId, candidateName, ro
     setBusy(true);
     const withValues = ["save_draft", "submit", "save_renegotiation", "manager_review", "forward", "approve"].includes(pending);
     const amt = parseAmount(amount);
-    const changed = withValues && (type !== (cur.type ?? "") || amt !== (cur.amount != null ? Number(cur.amount) : null) || currency !== (p?.currency ?? "EUR"));
+    const changed = withValues && (type !== (cur.type ?? "") || amt !== (cur.amount != null ? Number(cur.amount) : null) || currency !== (p?.currency ?? "MAD"));
     const args: {
       _demand_candidate_id: string; _action: string; _expected_version?: number;
       _contract_type?: ContractType; _amount?: number; _currency?: string; _comment?: string;
@@ -225,10 +225,7 @@ export function CompensationDialog({ open, onOpenChange, dcId, candidateName, ro
                   {freq && (
                     <div className="space-y-1.5">
                       <Label htmlFor={`cur-${dcId}`}>{t("comp.currency")}</Label>
-                      <Select value={currency} onValueChange={setCurrency}>
-                        <SelectTrigger id={`cur-${dcId}`}><SelectValue /></SelectTrigger>
-                        <SelectContent>{CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
-                      </Select>
+                      <Input id={`cur-${dcId}`} value={currency} readOnly />
                     </div>
                   )}
                 </div>

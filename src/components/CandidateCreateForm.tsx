@@ -236,8 +236,8 @@ export function CandidateCreateForm({ userId, demandId, onSaved, onCancel }: { u
                   </SelectContent>
                 </Select>
               </Field>
-              <Field label={t("candidateCreate.dailyRate", "Daily rate (€)")}><Input type="number" min={0} value={dailyRate} onChange={(e) => setDailyRate(e.target.value)} /></Field>
-              <Field label={t("candidateCreate.salary", "Salary expectation (€)")}><Input type="number" min={0} value={salary} onChange={(e) => setSalary(e.target.value)} /></Field>
+              <Field label={t("candidateCreate.dailyRate", "Daily rate (MAD)")}><Input type="number" min={0} value={dailyRate} onChange={(e) => setDailyRate(e.target.value)} /></Field>
+              <Field label={t("candidateCreate.salary", "Salary expectation (MAD)")}><Input type="number" min={0} value={salary} onChange={(e) => setSalary(e.target.value)} /></Field>
             </div>
             <div className="flex items-center gap-3">
               <Switch checked={remoteOk} onCheckedChange={setRemoteOk} id="remote" />

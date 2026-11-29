@@ -348,11 +348,11 @@ function EditDemand() {
                 <Input value={location} onChange={(e) => setLocation(e.target.value)} maxLength={200} />
               </div>
               <div className="space-y-2">
-                <Label>Budget min (€)</Label>
+                <Label>Budget min (MAD)</Label>
                 <Input type="number" min={0} value={budgetMin} onChange={(e) => setBudgetMin(e.target.value)} />
               </div>
               <div className="space-y-2">
-                <Label>Budget max (€)</Label>
+                <Label>Budget max (MAD)</Label>
                 <Input type="number" min={0} value={budgetMax} onChange={(e) => setBudgetMax(e.target.value)} />
               </div>
             </div>

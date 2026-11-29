@@ -181,7 +181,7 @@ function ClientDetail() {
                         </span>
                       )}
                       {(d.budget_min || d.budget_max) && (
-                        <span>€{d.budget_min ?? "?"}–{d.budget_max ?? "?"}/day</span>
+                        <span>MAD {d.budget_min ?? "?"}–{d.budget_max ?? "?"}/day</span>
                       )}
                       {d.assigned_to && (
                         <span className="flex items-center gap-1">

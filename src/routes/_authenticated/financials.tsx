@@ -20,6 +20,8 @@ import { Euro, TrendingUp, Users, Pencil, Lock, Percent, Wallet } from "lucide-r
 import { format } from "date-fns";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, PieChart, Pie, Cell, Legend } from "recharts";
 import { useMyRoles } from "@/hooks/useMyRoles";
+import { useAnalyticsCurrency } from "@/hooks/use-analytics-currency";
+import { AnalyticsCurrencyControl } from "@/components/AnalyticsCurrencyControl";
 
 export const Route = createFileRoute("/_authenticated/financials")({
   ssr: false,
@@ -64,6 +66,7 @@ function Financials() {
   const { t } = useTranslation();
   const { data: roles, isLoading: rolesLoading } = useMyRoles(user.id);
   const canView = can(roles, "financials.view");
+  const fx = useAnalyticsCurrency(canView);
   const canEdit = can(roles, "financials.edit");
   const canApproveTjm = can(roles, "tjm.approve");
   const qcFin = useQueryClient();
@@ -106,11 +109,11 @@ function Financials() {
       if (!f) return acc;
       const months = Number(f.contract_duration_months ?? 0);
       const days = months ? months * 20 : 0;
-      const revenue = Number(f.client_rate ?? 0) * days;
-      const cost = Number(f.candidate_rate ?? 0) * days;
-      const profit = Number(f.margin ?? 0) * days;
+      const revenue = fx.toMad(Number(f.client_rate ?? 0), f.currency) * days;
+      const cost = fx.toMad(Number(f.candidate_rate ?? 0), f.currency) * days;
+      const profit = fx.toMad(Number(f.margin ?? 0), f.currency) * days;
       if (r.stage === "placed") acc.placedCount++;
-      acc.dailyMargin += Number(f.margin ?? 0);
+      acc.dailyMargin += fx.toMad(Number(f.margin ?? 0), f.currency);
       acc.totalRevenue += revenue;
       acc.totalCost += cost;
       acc.totalProfit += profit;
@@ -130,9 +133,9 @@ function Financials() {
   const netMargin = exec.totalRevenue > 0 ? (exec.totalProfit / exec.totalRevenue) * 100 : 0;
   const monthlyData = Object.entries(exec.monthly)
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([month, revenue]) => ({ month: format(new Date(month + "-01"), "MMM yy"), revenue: Math.round(revenue) }));
+    .map(([month, revenue]) => ({ month: format(new Date(month + "-01"), "MMM yy"), revenue: fx.convert(revenue) }));
   const clientData = Object.entries(exec.byClient)
-    .map(([name, value]) => ({ name, value: Math.round(value) }))
+    .map(([name, value]) => ({ name, value: fx.convert(value) }))
     .sort((a, b) => b.value - a.value)
     .slice(0, 8);
   const pieColors = ["var(--primary)", "#22c55e", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4", "#ec4899", "#84cc16"];
@@ -154,7 +157,7 @@ function Financials() {
 
   return (
     <div className="p-4 md:p-8 space-y-6">
-      <header className="flex items-start justify-between gap-3">
+      <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">{t("financials.title")}</h1>
           <p className="text-muted-foreground mt-1">{t("financials.subtitle")}</p>
@@ -169,12 +172,13 @@ function Financials() {
           </SelectContent>
         </Select>
       </header>
+      <AnalyticsCurrencyControl {...fx} />
 
       {/* Executive KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Stat icon={Euro} label={t("financials.totalRevenue")} value={`€${exec.totalRevenue.toLocaleString()}`} />
-        <Stat icon={Wallet} label={t("financials.operationalCost")} value={`€${exec.totalCost.toLocaleString()}`} />
-        <Stat icon={TrendingUp} label={t("financials.netProfit")} value={`€${exec.totalProfit.toLocaleString()}`} />
+        <Stat icon={Wallet} label={t("financials.totalRevenue")} value={fx.money(exec.totalRevenue)} />
+        <Stat icon={Wallet} label={t("financials.operationalCost")} value={fx.money(exec.totalCost)} />
+        <Stat icon={TrendingUp} label={t("financials.netProfit")} value={fx.money(exec.totalProfit)} />
         <Stat icon={Percent} label={t("financials.netMargin")} value={`${netMargin.toFixed(1)}%`} />
       </div>
 
@@ -191,7 +195,7 @@ function Financials() {
                   <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
                   <XAxis dataKey="month" className="text-xs" />
                   <YAxis className="text-xs" />
-                  <Tooltip formatter={(v: number) => `€${v.toLocaleString()}`} contentStyle={{ background: "var(--background)", border: "1px solid var(--border)" }} />
+                  <Tooltip formatter={(v: number) => fx.money(v / (fx.convert(1) || 1))} contentStyle={{ background: "var(--background)", border: "1px solid var(--border)" }} />
                   <Bar dataKey="revenue" fill="var(--primary)" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -210,7 +214,7 @@ function Financials() {
                   <Pie data={clientData} dataKey="value" nameKey="name" outerRadius={90} label={(e: { name: string }) => e.name}>
                     {clientData.map((_, i) => <Cell key={i} fill={pieColors[i % pieColors.length]} />)}
                   </Pie>
-                  <Tooltip formatter={(v: number) => `€${v.toLocaleString()}`} contentStyle={{ background: "var(--background)", border: "1px solid var(--border)" }} />
+                  <Tooltip formatter={(v: number) => fx.money(v / (fx.convert(1) || 1))} contentStyle={{ background: "var(--background)", border: "1px solid var(--border)" }} />
                   <Legend wrapperStyle={{ fontSize: "12px" }} />
                 </PieChart>
               </ResponsiveContainer>
@@ -221,8 +225,8 @@ function Financials() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Stat icon={Users} label={t("financials.placedCandidates")} value={String(exec.placedCount)} />
-        <Stat icon={Euro} label={t("financials.dailyMarginSum")} value={`€${exec.dailyMargin.toFixed(0)}`} />
-        <Stat icon={TrendingUp} label={t("financials.avgMargin")} value={exec.placedCount > 0 ? `€${(exec.totalProfit / exec.placedCount).toFixed(0)}` : "—"} />
+        <Stat icon={Wallet} label={t("financials.dailyMarginSum")} value={fx.money(exec.dailyMargin)} />
+        <Stat icon={TrendingUp} label={t("financials.avgMargin")} value={exec.placedCount > 0 ? fx.money(exec.totalProfit / exec.placedCount) : "—"} />
       </div>
 
 
@@ -261,9 +265,9 @@ function Financials() {
                       <div className="text-xs text-muted-foreground">{r.demands?.clients?.name ?? ""} · <span className="capitalize">{r.demands?.engagement}</span></div>
                     </TableCell>
                     <TableCell><Badge variant="outline">{t(`dash.stage.${r.stage}`)}</Badge></TableCell>
-                    <TableCell className="text-right tabular-nums">{f?.client_rate != null ? `€${f.client_rate}` : "—"}</TableCell>
-                    <TableCell className="text-right tabular-nums">{f?.candidate_rate != null ? `€${f.candidate_rate}` : "—"}</TableCell>
-                    <TableCell className="text-right tabular-nums font-medium">{f?.margin != null ? `€${f.margin}` : "—"}</TableCell>
+                    <TableCell className="text-right tabular-nums">{f?.client_rate != null ? fx.money(fx.toMad(f.client_rate, f.currency)) : "—"}</TableCell>
+                    <TableCell className="text-right tabular-nums">{f?.candidate_rate != null ? fx.money(fx.toMad(f.candidate_rate, f.currency)) : "—"}</TableCell>
+                    <TableCell className="text-right tabular-nums font-medium">{f?.margin != null ? fx.money(fx.toMad(f.margin, f.currency)) : "—"}</TableCell>
                     <TableCell>
                       {f ? (
                         <div className="flex flex-col items-start gap-1">
@@ -315,7 +319,7 @@ function EditFinancials({ row, existing }: { row: Row; existing: Existing }) {
   const [candidateRate, setCandidateRate] = useState(existing?.candidate_rate?.toString() ?? "");
   const [duration, setDuration] = useState(existing?.contract_duration_months?.toString() ?? "");
   const [placement, setPlacement] = useState(existing?.placement_date ?? "");
-  const [currency, setCurrency] = useState(existing?.currency ?? "EUR");
+  const currency = existing?.currency ?? "MAD";
   const [notes, setNotes] = useState(existing?.notes ?? "");
 
   const cr = Number(clientRate || 0);
@@ -366,19 +370,11 @@ function EditFinancials({ row, existing }: { row: Row; existing: Existing }) {
           </div>
           <div className="rounded-md bg-muted p-3 text-sm flex justify-between">
             <span className="text-muted-foreground">{tx("Computed margin", "Marge calculée")}</span>
-            <span className="font-medium tabular-nums">{margin != null ? `${currency === "EUR" ? "€" : currency + " "}${margin}` : "—"}</span>
+            <span className="font-medium tabular-nums">{margin != null ? `${currency} ${margin}` : "—"}</span>
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div className="space-y-2"><Label>{tx("Currency", "Devise")}</Label>
-              <Select value={currency} onValueChange={setCurrency}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="EUR">EUR</SelectItem>
-                  <SelectItem value="USD">USD</SelectItem>
-                  <SelectItem value="GBP">GBP</SelectItem>
-                  <SelectItem value="CHF">CHF</SelectItem>
-                </SelectContent>
-              </Select>
+              <Input value={currency} readOnly />
             </div>
             <div className="space-y-2"><Label>{tx("Duration (months)", "Durée (mois)")}</Label><Input type="number" min={0} max={120} value={duration} onChange={(e) => setDuration(e.target.value)} /></div>
             <div className="space-y-2"><Label>{tx("Placement date", "Date de placement")}</Label><Input type="date" value={placement} onChange={(e) => setPlacement(e.target.value)} /></div>

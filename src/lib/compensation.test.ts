@@ -100,7 +100,7 @@ describe("compensation dashboard counts", () => {
   it("accepts exactly EUR, MAD, USD, GBP and CHF", () => {
     for (const c of ["EUR", "MAD", "USD", "GBP", "CHF"]) expect(isAllowedCurrency(c)).toBe(true);
     for (const c of ["JPY", "eur", "", null]) expect(isAllowedCurrency(c)).toBe(false);
-    expect(DEFAULT_CURRENCY).toBe("EUR");
+    expect(DEFAULT_CURRENCY).toBe("MAD");
   });
 });
 

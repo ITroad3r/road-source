@@ -69,7 +69,7 @@ export function CeoDashboardPreview() {
           <KpiTile
             icon={DollarSign}
             label={t("ceoPreview.pipelineValue")}
-            value="€1.8M"
+            value="MAD 1.8M"
             delta="−2%"
             trend="down"
             tone="accent"
@@ -84,7 +84,7 @@ export function CeoDashboardPreview() {
                 <div className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">
                   {t("ceoPreview.revenueVsTarget")}
                 </div>
-                <div className="text-lg font-bold tracking-tight">€420K</div>
+                <div className="text-lg font-bold tracking-tight">MAD 420K</div>
               </div>
               <div className="flex items-center gap-1 text-[10px] text-emerald-600 font-semibold bg-emerald-500/10 px-2 py-0.5 rounded-full">
                 <TrendingUp className="h-3 w-3" />

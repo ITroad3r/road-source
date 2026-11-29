@@ -246,7 +246,7 @@ function DemandsList() {
                         </span>
                       )}
                       {(d.budget_min || d.budget_max) && (
-                        <span>€{d.budget_min ?? "?"}–{d.budget_max ?? "?"}/day</span>
+                        <span>MAD {d.budget_min ?? "?"}–{d.budget_max ?? "?"}/day</span>
                       )}
                     </div>
                     {d.required_skills?.length > 0 && (

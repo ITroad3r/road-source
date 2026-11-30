@@ -68,7 +68,7 @@ export function StatCard({
             </div>
           )}
         </div>
-        <div className="text-2xl font-bold mt-2">{value}</div>
+        <div className="text-xl sm:text-2xl font-bold mt-2 whitespace-normal">{value}</div>
         {hint && <div className="text-[11px] text-muted-foreground mt-1">{hint}</div>}
       </CardContent>
     </Card>
@@ -152,7 +152,7 @@ export function DemandCard({ d, compact = false }: { d: DemandRow; compact?: boo
               {d.location && <span className="flex items-center gap-1"><MapPin className="h-3 w-3" />{d.location}</span>}
               {(d.budget_min || d.budget_max) && (
                 <span>
-                  {d.engagement === "freelance" ? "TJM" : tx("Salary", "Salaire")}: {d.budget_min ?? "?"} – {d.budget_max ?? "?"}
+                  {d.engagement === "freelance" ? "TJM" : tx("Salary", "Salaire")}: MAD {d.budget_min ?? "?"} – {d.budget_max ?? "?"}
                 </span>
               )}
               {d.start_date && <span className="flex items-center gap-1"><Calendar className="h-3 w-3" />{format(new Date(d.start_date), "MMM d, yyyy")}</span>}

@@ -71,8 +71,8 @@ export function placementStats(cands: Cand[], now = new Date()) {
 export function financialKpis(fins: Fin[]) {
   const ok = fins.filter((f) => f.tjm_status === "approved" && f.client_rate != null && f.candidate_rate != null);
   if (ok.length === 0) return { approvedTjm: 0, avgDailyMargin: null, avgClientRate: null, marginRate: null };
-  const margin = ok.reduce((s, f) => s + (f.client_rate! - f.candidate_rate!), 0);
-  const client = ok.reduce((s, f) => s + f.client_rate!, 0);
+  const margin = ok.reduce((s, f) => s + ((f.client_rate ?? 0) - (f.candidate_rate ?? 0)), 0);
+  const client = ok.reduce((s, f) => s + (f.client_rate ?? 0), 0);
   return {
     approvedTjm: ok.length,
     avgDailyMargin: Math.round(margin / ok.length),

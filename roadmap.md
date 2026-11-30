@@ -78,6 +78,7 @@
 - [x] Verify FR/EN desktop and mobile compensation screens (4 signed-in scenarios); 71 unit tests, typecheck and preview build pass.
 
 ## MAD currency and analytics conversion
-- [ ] Default new money inputs and database currency defaults to MAD; preserve historical amounts.
-- [ ] Add dated EUR/USD conversion controls to financial analytics and reports, in EN/FR.
-- [ ] Test currency rules and verify signed-in analytics and inputs.
+- [x] Default new money inputs and database currency defaults to MAD; preserve historical amounts.
+- [x] Add dated EUR/USD conversion controls to financial analytics and reports, in EN/FR.
+- [x] Test currency rules and verify signed-in analytics and inputs (98 unit tests; temporary CEO account; real MAD/EUR/USD conversion totals and French mobile checks).
+- [x] Explain app-only self-hosting with Lovable Cloud retained, including auth and AI limitations.

@@ -15,7 +15,7 @@ export function convertCurrency(amount: number, from: string | null | undefined,
 
 export function formatMoney(amount: number, locale: string, currency = BASE_CURRENCY): string {
   return Number.isFinite(amount)
-    ? new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "code", maximumFractionDigits: 2 }).format(amount)
+    ? new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "code", maximumFractionDigits: 2 }).format(amount).replace(/\u00a0/g, " ")
     : "—";
 }
 

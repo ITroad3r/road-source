@@ -9,6 +9,10 @@ import { useMyRoles } from "@/hooks/useMyRoles";
 import { useMemo, useState } from "react";
 import { differenceInDays, format, subDays } from "date-fns";
 import { BarChart3, Trophy, Clock, Users, TrendingUp, Target } from "lucide-react";
+import { useDashFinancials } from "@/components/dashboards/data";
+import { financialKpis } from "@/lib/dashboard-kpis";
+import { useAnalyticsCurrency } from "@/hooks/use-analytics-currency";
+import { AnalyticsCurrencyControl } from "@/components/AnalyticsCurrencyControl";
 
 export const Route = createFileRoute("/_authenticated/reports")({
   ssr: false,
@@ -53,6 +57,9 @@ function ReportsPage() {
   const [rangeDays, setRangeDays] = useState<number>(90);
 
   const canView = can(roles, "reports.view");
+  const canFinancials = can(roles, "financials.view");
+  const financials = useDashFinancials(roles ?? []);
+  const fx = useAnalyticsCurrency(canFinancials);
 
   const since = useMemo(() => subDays(new Date(), rangeDays).toISOString(), [rangeDays]);
 
@@ -104,6 +111,11 @@ function ReportsPage() {
   }
 
   const profileMap = new Map((profiles ?? []).map((p) => [p.id, p.full_name || p.email]));
+  const financialCandidateIds = new Set((candidates ?? []).map((c) => c.id));
+  const financial = financialKpis((financials.data ?? []).filter((f) => financialCandidateIds.has(f.demand_candidate_id)).map((f) => ({
+    ...f, client_rate: f.client_rate == null ? null : fx.toMad(f.client_rate, f.currency),
+    candidate_rate: f.candidate_rate == null ? null : fx.toMad(f.candidate_rate, f.currency),
+  })));
 
   // Sourcer performance: by submitted_by
   const sourcerStats = new Map<string, { submitted: number; interview: number; offer: number; placed: number; rejected: number }>();
@@ -217,6 +229,14 @@ function ReportsPage() {
       </div>
 
       {/* Funnel */}
+      {canFinancials && <section className="space-y-4" aria-label={tx("Financial report", "Rapport financier")}>
+        <AnalyticsCurrencyControl {...fx} />
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+          <KPI icon={TrendingUp} label={tx("Approved daily rates", "TJM approuvés")} value={financial.approvedTjm} />
+          <KPI icon={TrendingUp} label={tx("Average daily margin", "Marge journalière moyenne")} value={financial.avgDailyMargin == null ? "—" : fx.money(financial.avgDailyMargin)} />
+          <KPI icon={TrendingUp} label={tx("Average client rate", "Tarif client moyen")} value={financial.avgClientRate == null ? "—" : fx.money(financial.avgClientRate)} />
+        </div>
+      </section>}
       <Card>
         <CardHeader><CardTitle className="text-base flex items-center gap-2"><TrendingUp className="h-4 w-4" /> {tx("Candidate funnel", "Entonnoir candidats")}</CardTitle></CardHeader>
         <CardContent>

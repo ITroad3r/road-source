@@ -11,6 +11,7 @@ export const CAPABILITIES = {
   "candidates.view": ["sourceur", "hrbp", "operations", "ceo"],
   "candidates.edit": ["sourceur", "hrbp", "operations"],
   "cv.align": ["sourceur", "hrbp", "ceo"],
+  "jobs.manage": ["sourceur", "hrbp"], // public job openings + their applications
   "candidates.delete": ["operations"],
   "pipeline.dossier.edit": ["sourceur", "hrbp"],
   "interviews.view": ["sourceur", "hrbp", "operations"],

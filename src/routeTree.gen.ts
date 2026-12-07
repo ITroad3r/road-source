@@ -24,6 +24,8 @@ import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authen
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
 import { Route as AuthenticatedTalentHubRouteImport } from './routes/_authenticated/talent-hub'
+import { Route as JobsIndexRouteImport } from './routes/jobs.index'
+import { Route as JobsJobIdRouteImport } from './routes/jobs.$jobId'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
 import { Route as AuthenticatedClientsIndexRouteImport } from './routes/_authenticated/clients.index'
 import { Route as AuthenticatedClientsClientIdRouteImport } from './routes/_authenticated/clients.$clientId'
@@ -113,6 +115,16 @@ const AuthenticatedTalentHubRoute = AuthenticatedTalentHubRouteImport.update({
   path: '/talent-hub',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const JobsIndexRoute = JobsIndexRouteImport.update({
+  id: '/jobs/',
+  path: '/jobs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobsJobIdRoute = JobsJobIdRouteImport.update({
+  id: '/jobs/$jobId',
+  path: '/jobs/$jobId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
   id: '/admin/users',
   path: '/admin/users',
@@ -193,6 +205,8 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/talent-hub': typeof AuthenticatedTalentHubRouteWithChildren
+  '/jobs/$jobId': typeof JobsJobIdRoute
+  '/jobs/': typeof JobsIndexRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/clients/$clientId': typeof AuthenticatedClientsClientIdRoute
   '/demands/$demandId': typeof AuthenticatedDemandsDemandIdRouteWithChildren
@@ -218,6 +232,8 @@ export interface FileRoutesByTo {
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/reports': typeof AuthenticatedReportsRoute
+  '/jobs/$jobId': typeof JobsJobIdRoute
+  '/jobs': typeof JobsIndexRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/clients/$clientId': typeof AuthenticatedClientsClientIdRoute
   '/demands/$demandId': typeof AuthenticatedDemandsDemandIdRouteWithChildren
@@ -247,6 +263,8 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/reports': typeof AuthenticatedReportsRoute
   '/_authenticated/talent-hub': typeof AuthenticatedTalentHubRouteWithChildren
+  '/jobs/$jobId': typeof JobsJobIdRoute
+  '/jobs/': typeof JobsIndexRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/clients/$clientId': typeof AuthenticatedClientsClientIdRoute
   '/_authenticated/demands/$demandId': typeof AuthenticatedDemandsDemandIdRouteWithChildren
@@ -276,6 +294,8 @@ export interface FileRouteTypes {
     | '/profile'
     | '/reports'
     | '/talent-hub'
+    | '/jobs/$jobId'
+    | '/jobs/'
     | '/admin/users'
     | '/clients/$clientId'
     | '/demands/$demandId'
@@ -301,6 +321,8 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/profile'
     | '/reports'
+    | '/jobs/$jobId'
+    | '/jobs'
     | '/admin/users'
     | '/clients/$clientId'
     | '/demands/$demandId'
@@ -329,6 +351,8 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/reports'
     | '/_authenticated/talent-hub'
+    | '/jobs/$jobId'
+    | '/jobs/'
     | '/_authenticated/admin/users'
     | '/_authenticated/clients/$clientId'
     | '/_authenticated/demands/$demandId'
@@ -348,6 +372,8 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   RootRoute: typeof RootRoute
   SetPasswordRoute: typeof SetPasswordRoute
+  JobsJobIdRoute: typeof JobsJobIdRoute
+  JobsIndexRoute: typeof JobsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -456,6 +482,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/talent-hub'
       preLoaderRoute: typeof AuthenticatedTalentHubRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/jobs/': {
+      id: '/jobs/'
+      path: '/jobs'
+      fullPath: '/jobs/'
+      preLoaderRoute: typeof JobsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobs/$jobId': {
+      id: '/jobs/$jobId'
+      path: '/jobs/$jobId'
+      fullPath: '/jobs/$jobId'
+      preLoaderRoute: typeof JobsJobIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/users': {
       id: '/_authenticated/admin/users'
@@ -630,6 +670,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   RootRoute: RootRoute,
   SetPasswordRoute: SetPasswordRoute,
+  JobsJobIdRoute: JobsJobIdRoute,
+  JobsIndexRoute: JobsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

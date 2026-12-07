@@ -103,7 +103,8 @@
     "ctaButton": "Open RoadSource",
     "footer": "IT Road · RoadSource internal CRM",
     "previewOpenDemands": "Open demands",
-    "previewActiveCandidates": "Active candidates"
+    "previewActiveCandidates": "Active candidates",
+    "navJobs": "Job Openings"
   },
   "auth": {
     "title": "Welcome to RoadSource",

@@ -79,6 +79,7 @@ function Landing() {
             <a href="#roles" className="hover:text-foreground transition-colors">{t("landing.navTeams")}</a>
           </nav>
           <div className="flex items-center gap-2">
+            <Link to="/jobs" className="text-sm font-semibold text-primary hover:underline px-2">{t("landing.navJobs")}</Link>
             <LanguageSwitcher />
             <Link to="/auth">
               <Button variant="ghost" size="sm">{t("common.signIn")}</Button>

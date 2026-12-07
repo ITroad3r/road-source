@@ -225,6 +225,13 @@
       "when": 1795942017912,
       "tag": "0031_mad_currency_defaults",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796648202581,
+      "tag": "0032_job_openings",
+      "breakpoints": true
     }
   ]
 }

@@ -23,6 +23,7 @@ export type Database = {
           sell_amount: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cost_amount?: number | null
           currency?: string
@@ -66,6 +67,7 @@ export type Database = {
           start_date: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           contract_type?: Database["public"]["Enums"]["contract_type"] | null
@@ -128,6 +130,7 @@ export type Database = {
           metadata: Json | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           body: string
@@ -164,6 +167,7 @@ export type Database = {
           sender_id: string
           sender_name: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -199,6 +203,7 @@ export type Database = {
           room: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           demand_candidate_id: string
           last_read_at?: string
@@ -243,6 +248,7 @@ export type Database = {
           technical_score: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           availability_notes?: string | null
           city?: string | null
@@ -313,6 +319,7 @@ export type Database = {
           tjm_status: Database["public"]["Enums"]["tjm_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amendment_pending?: boolean
           candidate_rate?: number | null
@@ -370,6 +377,7 @@ export type Database = {
           timezone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           demand_candidate_id: string
@@ -417,6 +425,7 @@ export type Database = {
           notes: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           contact_email?: string | null
           contact_name?: string | null
@@ -464,6 +473,7 @@ export type Database = {
           proposal_id: string
           to_status: Database["public"]["Enums"]["compensation_status"]
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id: string
@@ -563,6 +573,7 @@ export type Database = {
           updated_at: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency?: string
@@ -666,6 +677,7 @@ export type Database = {
           submitted_by: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           cv_id: string
@@ -748,6 +760,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assigned_to?: string | null
           budget_max?: number | null
@@ -818,6 +831,7 @@ export type Database = {
           role_title: string | null
           storage_path: string
         }
+        ComputedFields: never
         Insert: {
           anonymized?: boolean
           created_at?: string
@@ -850,6 +864,127 @@ export type Database = {
           },
         ]
       }
+      job_applications: {
+        Row: {
+          certifications: string | null
+          created_at: string
+          cv_path: string
+          education_level: string
+          email: string
+          full_name: string
+          id: string
+          job_id: string
+          linkedin_url: string | null
+          message: string | null
+          phone: string
+          status: string
+          years_experience: number
+        }
+        ComputedFields: never
+        Insert: {
+          certifications?: string | null
+          created_at?: string
+          cv_path: string
+          education_level: string
+          email: string
+          full_name: string
+          id?: string
+          job_id: string
+          linkedin_url?: string | null
+          message?: string | null
+          phone: string
+          status?: string
+          years_experience: number
+        }
+        Update: {
+          certifications?: string | null
+          created_at?: string
+          cv_path?: string
+          education_level?: string
+          email?: string
+          full_name?: string
+          id?: string
+          job_id?: string
+          linkedin_url?: string | null
+          message?: string | null
+          phone?: string
+          status?: string
+          years_experience?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_applications_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "job_openings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_openings: {
+        Row: {
+          contract_type: string | null
+          created_at: string
+          created_by: string | null
+          department: string | null
+          description: string | null
+          education_level: string | null
+          id: string
+          languages: string | null
+          location: string | null
+          min_years_experience: number | null
+          requirements: string | null
+          responsibilities: string | null
+          salary_range: string | null
+          skills: string[]
+          status: string
+          title: string
+          updated_at: string
+          work_mode: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          contract_type?: string | null
+          created_at?: string
+          created_by?: string | null
+          department?: string | null
+          description?: string | null
+          education_level?: string | null
+          id?: string
+          languages?: string | null
+          location?: string | null
+          min_years_experience?: number | null
+          requirements?: string | null
+          responsibilities?: string | null
+          salary_range?: string | null
+          skills?: string[]
+          status?: string
+          title: string
+          updated_at?: string
+          work_mode?: string | null
+        }
+        Update: {
+          contract_type?: string | null
+          created_at?: string
+          created_by?: string | null
+          department?: string | null
+          description?: string | null
+          education_level?: string | null
+          id?: string
+          languages?: string | null
+          location?: string | null
+          min_years_experience?: number | null
+          requirements?: string | null
+          responsibilities?: string | null
+          salary_range?: string | null
+          skills?: string[]
+          status?: string
+          title?: string
+          updated_at?: string
+          work_mode?: string | null
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           created_at: string
@@ -863,6 +998,7 @@ export type Database = {
           type: Database["public"]["Enums"]["notification_type"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           demand_candidate_id?: string | null
@@ -899,6 +1035,7 @@ export type Database = {
           seniority: Database["public"]["Enums"]["seniority_level"] | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -928,6 +1065,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           target_user_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
@@ -977,6 +1115,7 @@ export type Database = {
           updated_at: string
           years_experience: number | null
         }
+        ComputedFields: never
         Insert: {
           availability?:
             | Database["public"]["Enums"]["availability_status"]
@@ -1046,6 +1185,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1068,6 +1208,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           backed_up_at?: string
           created_at: string
@@ -1181,7 +1322,7 @@ export type Database = {
         Returns: boolean
       }
       list_team_members: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           full_name: string
           id: string

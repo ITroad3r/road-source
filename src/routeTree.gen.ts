@@ -20,6 +20,7 @@ import { Route as AuthenticatedClientsRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedCompensationRouteImport } from './routes/_authenticated/compensation'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedFinancialsRouteImport } from './routes/_authenticated/financials'
+import { Route as AuthenticatedJobOpeningsRouteImport } from './routes/_authenticated/job-openings'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
@@ -94,6 +95,12 @@ const AuthenticatedFinancialsRoute = AuthenticatedFinancialsRouteImport.update({
   path: '/financials',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedJobOpeningsRoute =
+  AuthenticatedJobOpeningsRouteImport.update({
+    id: '/job-openings',
+    path: '/job-openings',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedNotificationsRoute =
   AuthenticatedNotificationsRouteImport.update({
     id: '/notifications',
@@ -201,6 +208,7 @@ export interface FileRoutesByFullPath {
   '/compensation': typeof AuthenticatedCompensationRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/financials': typeof AuthenticatedFinancialsRoute
+  '/job-openings': typeof AuthenticatedJobOpeningsRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/reports': typeof AuthenticatedReportsRoute
@@ -229,6 +237,7 @@ export interface FileRoutesByTo {
   '/compensation': typeof AuthenticatedCompensationRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/financials': typeof AuthenticatedFinancialsRoute
+  '/job-openings': typeof AuthenticatedJobOpeningsRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/reports': typeof AuthenticatedReportsRoute
@@ -259,6 +268,7 @@ export interface FileRoutesById {
   '/_authenticated/compensation': typeof AuthenticatedCompensationRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/financials': typeof AuthenticatedFinancialsRoute
+  '/_authenticated/job-openings': typeof AuthenticatedJobOpeningsRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/reports': typeof AuthenticatedReportsRoute
@@ -290,6 +300,7 @@ export interface FileRouteTypes {
     | '/compensation'
     | '/dashboard'
     | '/financials'
+    | '/job-openings'
     | '/notifications'
     | '/profile'
     | '/reports'
@@ -318,6 +329,7 @@ export interface FileRouteTypes {
     | '/compensation'
     | '/dashboard'
     | '/financials'
+    | '/job-openings'
     | '/notifications'
     | '/profile'
     | '/reports'
@@ -347,6 +359,7 @@ export interface FileRouteTypes {
     | '/_authenticated/compensation'
     | '/_authenticated/dashboard'
     | '/_authenticated/financials'
+    | '/_authenticated/job-openings'
     | '/_authenticated/notifications'
     | '/_authenticated/profile'
     | '/_authenticated/reports'
@@ -453,6 +466,13 @@ declare module '@tanstack/react-router' {
       path: '/financials'
       fullPath: '/financials'
       preLoaderRoute: typeof AuthenticatedFinancialsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/job-openings': {
+      id: '/_authenticated/job-openings'
+      path: '/job-openings'
+      fullPath: '/job-openings'
+      preLoaderRoute: typeof AuthenticatedJobOpeningsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/notifications': {
@@ -633,6 +653,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCompensationRoute: typeof AuthenticatedCompensationRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedFinancialsRoute: typeof AuthenticatedFinancialsRoute
+  AuthenticatedJobOpeningsRoute: typeof AuthenticatedJobOpeningsRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
@@ -650,6 +671,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCompensationRoute: AuthenticatedCompensationRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedFinancialsRoute: AuthenticatedFinancialsRoute,
+  AuthenticatedJobOpeningsRoute: AuthenticatedJobOpeningsRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedReportsRoute: AuthenticatedReportsRoute,

@@ -12,6 +12,7 @@ export const CAPABILITIES = {
   "candidates.edit": ["sourceur", "hrbp", "operations"],
   "cv.align": ["sourceur", "hrbp", "ceo"],
   "jobs.manage": ["sourceur", "hrbp"], // public job openings + their applications
+  "jobs.promote": ["sourceur"], // transfer an applicant and their CV to the Talent Hub
   "candidates.delete": ["operations"],
   "pipeline.dossier.edit": ["sourceur", "hrbp"],
   "interviews.view": ["sourceur", "hrbp", "operations"],

@@ -2,7 +2,7 @@ import { createFileRoute, Navigate, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Plus, Pencil, Trash2, Copy, ExternalLink, Users, Lock, Unlock, FileText } from "lucide-react";
+import { Plus, Pencil, Trash2, Copy, ExternalLink, Users, Lock, Unlock, FileText, UserPlus, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyRoles } from "@/hooks/useMyRoles";
 import { can } from "@/lib/permissions";
@@ -22,7 +22,14 @@ import type { Tables } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/_authenticated/job-openings")({
   ssr: false,
-  head: () => ({ meta: [{ title: "Job openings — RoadSource" }] }),
+  head: () => ({ meta: [
+    { title: "Job Openings — RoadSource" },
+    { name: "description", content: "Manage ITROAD job openings, review applicants and transfer selected CVs to the Talent Hub." },
+    { property: "og:title", content: "Job Openings — RoadSource" },
+    { property: "og:description", content: "Manage ITROAD job openings, review applicants and transfer selected CVs to the Talent Hub." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: JobOpeningsPage,
 });
 
@@ -175,13 +182,16 @@ function JobOpeningsPage() {
         </DialogContent>
       </Dialog>
 
-      <ApplicationsDialog job={appsFor} onClose={() => setAppsFor(null)} />
+      <ApplicationsDialog job={appsFor} userId={user.id} canPromote={can(roles, "jobs.promote")} onClose={() => setAppsFor(null)} />
     </div>
   );
 }
 
-function ApplicationsDialog({ job, onClose }: { job: Job | null; onClose: () => void }) {
+type Application = Tables<"job_applications">;
+
+function ApplicationsDialog({ job, userId, canPromote, onClose }: { job: Job | null; userId: string; canPromote: boolean; onClose: () => void }) {
   const { tx, locale } = useTx();
+  const qc = useQueryClient();
   const apps = useQuery({
     queryKey: ["job-applications", job?.id],
     enabled: !!job,
@@ -191,6 +201,42 @@ function ApplicationsDialog({ job, onClose }: { job: Job | null; onClose: () => 
       return data;
     },
   });
+
+  const promote = useMutation({
+    mutationFn: async (application: Application) => {
+      if (application.talent_hub_cv_id) return application.talent_hub_cv_id;
+      const { data: blob, error: downloadError } = await supabase.storage.from("job-applications").download(application.cv_path);
+      if (downloadError || !blob) throw downloadError ?? new Error("CV download failed");
+
+      const extension = application.cv_path.split(".").pop()?.toLowerCase();
+      if (!extension || !["pdf", "doc", "docx"].includes(extension)) throw new Error("Unsupported CV format");
+      const contentType = extension === "pdf"
+        ? "application/pdf"
+        : extension === "doc"
+          ? "application/msword"
+          : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+      const destination = `${userId}/${crypto.randomUUID()}.${extension}`;
+      const { error: uploadError } = await supabase.storage.from("cvs").upload(destination, blob, { contentType, upsert: false });
+      if (uploadError) throw uploadError;
+
+      const { data: cvId, error: promoteError } = await supabase.rpc("promote_job_application_to_hub", {
+        _application_id: application.id,
+        _cv_url: destination,
+      });
+      if (promoteError) {
+        await supabase.storage.from("cvs").remove([destination]);
+        throw promoteError;
+      }
+      return cvId;
+    },
+    onSuccess: (_cvId, application) => {
+      toast.success(tx(`${application.full_name} was added to the CV Hub.`, `${application.full_name} a été ajouté au CV Hub.`));
+      qc.invalidateQueries({ queryKey: ["job-applications", job?.id] });
+      qc.invalidateQueries({ queryKey: ["talent-hub"] });
+    },
+    onError: () => toast.error(tx("The applicant could not be added to the CV Hub. Please try again.", "Impossible d'ajouter ce candidat au CV Hub. Réessayez.")),
+  });
+
   const openCv = async (path: string) => {
     const { data, error } = await supabase.storage.from("job-applications").createSignedUrl(path, 300);
     if (error || !data) return toast.error(tx("Could not open CV", "Impossible d'ouvrir le CV"));
@@ -204,10 +250,27 @@ function ApplicationsDialog({ job, onClose }: { job: Job | null; onClose: () => 
         {apps.data?.length === 0 && <p className="text-muted-foreground">{tx("No applications yet.", "Aucune candidature pour le moment.")}</p>}
         <div className="space-y-3">
           {apps.data?.map((a) => (
-            <Card key={a.id}><CardContent className="p-4 space-y-1 text-sm">
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 items-start">
-                <div className="min-w-0"><div className="font-bold truncate">{a.full_name}</div><div className="text-muted-foreground text-xs">{new Date(a.created_at).toLocaleString(locale)}</div></div>
-                <Button size="sm" variant="outline" onClick={() => openCv(a.cv_path)}><FileText className="h-4 w-4" />CV</Button>
+            <Card key={a.id}><CardContent className="p-4 space-y-2 text-sm">
+              <div className="flex flex-col sm:flex-row sm:items-start gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="font-bold">{a.full_name}</div>
+                    {a.status === "duplicate" && <Badge variant="secondary">{tx("Duplicate", "Doublon")}</Badge>}
+                    {a.talent_hub_cv_id && <Badge variant="secondary"><CheckCircle2 className="h-3 w-3" />{tx("In CV Hub", "Dans le CV Hub")}</Badge>}
+                  </div>
+                  <div className="text-muted-foreground text-xs">{new Date(a.created_at).toLocaleString(locale)}</div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" variant="outline" onClick={() => openCv(a.cv_path)}><FileText className="h-4 w-4" />CV</Button>
+                  {a.talent_hub_cv_id ? (
+                    <Button size="sm" variant="outline" asChild><Link to="/talent-hub/$cvId" params={{ cvId: a.talent_hub_cv_id }}>{tx("Open CV Hub profile", "Ouvrir le profil CV Hub")}</Link></Button>
+                  ) : canPromote && a.status !== "duplicate" ? (
+                    <Button size="sm" onClick={() => promote.mutate(a)} disabled={promote.isPending}>
+                      <UserPlus className="h-4 w-4" />
+                      {promote.isPending && promote.variables.id === a.id ? tx("Sending…", "Envoi…") : tx("Send to CV Hub", "Envoyer au CV Hub")}
+                    </Button>
+                  ) : null}
+                </div>
               </div>
               <div className="break-all">{a.email} · {a.phone}</div>
               <div>{a.years_experience} {tx("yrs experience", "ans d'expérience")} · {educationLabel(a.education_level)}</div>

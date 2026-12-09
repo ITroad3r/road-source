@@ -866,6 +866,8 @@ export type Database = {
       }
       job_applications: {
         Row: {
+          added_to_hub_at: string | null
+          added_to_hub_by: string | null
           certifications: string | null
           created_at: string
           cv_path: string
@@ -878,10 +880,13 @@ export type Database = {
           message: string | null
           phone: string
           status: string
+          talent_hub_cv_id: string | null
           years_experience: number
         }
         ComputedFields: never
         Insert: {
+          added_to_hub_at?: string | null
+          added_to_hub_by?: string | null
           certifications?: string | null
           created_at?: string
           cv_path: string
@@ -894,9 +899,12 @@ export type Database = {
           message?: string | null
           phone: string
           status?: string
+          talent_hub_cv_id?: string | null
           years_experience: number
         }
         Update: {
+          added_to_hub_at?: string | null
+          added_to_hub_by?: string | null
           certifications?: string | null
           created_at?: string
           cv_path?: string
@@ -909,6 +917,7 @@ export type Database = {
           message?: string | null
           phone?: string
           status?: string
+          talent_hub_cv_id?: string | null
           years_experience?: number
         }
         Relationships: [
@@ -917,6 +926,13 @@ export type Database = {
             columns: ["job_id"]
             isOneToOne: false
             referencedRelation: "job_openings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_applications_talent_hub_cv_id_fkey"
+            columns: ["talent_hub_cv_id"]
+            isOneToOne: false
+            referencedRelation: "talent_hub_cvs"
             referencedColumns: ["id"]
           },
         ]
@@ -1331,6 +1347,10 @@ export type Database = {
       mark_candidate_chat_read: {
         Args: { _dc: string; _room: string; _through: string }
         Returns: undefined
+      }
+      promote_job_application_to_hub: {
+        Args: { _application_id: string; _cv_url: string }
+        Returns: string
       }
     }
     Enums: {

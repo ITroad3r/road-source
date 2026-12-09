@@ -36,10 +36,16 @@ export function validateCvFile(file: File | null | undefined): string | null {
   return null;
 }
 
+export const normalizeApplicationEmail = (email: string) => email.trim().toLowerCase();
+
+/** PostgreSQL raises 23505 when the per-job, case-insensitive email index rejects a repeat. */
+export const isDuplicateApplicationError = (error: unknown) =>
+  typeof error === "object" && error !== null && "code" in error && error.code === "23505";
+
 export const applicationSchema = () =>
   z.object({
     full_name: z.string().trim().min(2, txNow("Enter your full name", "Saisissez votre nom complet")).max(120),
-    email: z.string().trim().email(txNow("Invalid email address", "Adresse e-mail invalide")).max(255),
+    email: z.string().trim().email(txNow("Invalid email address", "Adresse e-mail invalide")).max(255).transform(normalizeApplicationEmail),
     phone: z.string().trim().regex(/^[+0-9 ()-]{6,40}$/, txNow("Invalid phone number", "Numéro de téléphone invalide")),
     years_experience: z.coerce.number().int().min(0).max(60),
     education_level: z.enum(EDUCATION_LEVELS, { message: txNow("Select your education", "Sélectionnez votre formation") }),

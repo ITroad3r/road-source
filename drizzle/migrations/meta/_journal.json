@@ -239,6 +239,13 @@
       "when": 1796833794055,
       "tag": "0033_tighten_applicant_cv_uploads",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796841338710,
+      "tag": "0034_job_application_deduplication_and_hub_transfer",
+      "breakpoints": true
     }
   ]
 }

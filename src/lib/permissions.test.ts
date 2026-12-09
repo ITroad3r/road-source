@@ -36,6 +36,11 @@ describe("RBAC rules", () => {
     }
     for (const r of ["sourceur", "ceo", "admin"]) expect(can([r], "demands.manage")).toBe(false);
   });
+  it("only Sourcers can transfer job applicants to the Talent Hub", () => {
+    expect(can(["sourceur"], "jobs.promote")).toBe(true);
+    for (const role of ["hrbp", "operations", "ceo", "admin", "unknown"]) expect(can([role], "jobs.promote")).toBe(false);
+    expect(can(undefined, "jobs.promote")).toBe(false);
+  });
   it("admin has no business permissions", () => {
     for (const c of ["demands.viewAll", "candidates.view", "financials.view", "tjm.approve", "pipeline.finalDecision"] as const)
       expect(can(["admin"], c)).toBe(false);

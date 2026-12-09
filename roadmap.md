@@ -87,3 +87,9 @@
 - [x] Rename and reorder CEO navigation and remove the name suffix from Executive View.
 - [x] Add calendar date ranges to Executive View, Reports and Financials; add Today/Last month to Active Resources.
 - [x] Verify inclusive date filtering (112 unit tests); EN desktop/FR mobile browser checks with mocked CEO data, menu order and interactive calendars; build OK.
+
+## Job applications improvements
+- [x] Enforce one application per email address per job, case-insensitively, with a friendly bilingual error.
+- [x] Show a bilingual thank-you popup after applying and offer another application option.
+- [x] Let Sourcers review applicant CVs and transfer selected applicants into the Talent Hub without duplicates.
+- [x] Add focused tests and verify public and signed-in workflows (115 unit tests; real application, duplicate rejection, Sourcer transfer and CV Hub readback; French mobile check).

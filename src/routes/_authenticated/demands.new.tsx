@@ -17,6 +17,7 @@ import { Plus, X } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { useMyRoles } from "@/hooks/useMyRoles";
 import { can } from "@/lib/permissions";
+import { uploadDemandJobSpec, validDemandJobSpecFile } from "@/lib/demand-job-spec";
 import { useTranslation } from "react-i18next";
 
 export const Route = createFileRoute("/_authenticated/demands/new")({
@@ -82,6 +83,8 @@ function NewDemand() {
   const [isRfo, setIsRfo] = useState(false);
   const [rfoDeadline, setRfoDeadline] = useState("");
   const [positionsCount, setPositionsCount] = useState("1");
+  const [jobSpecFile, setJobSpecFile] = useState<File | null>(null);
+  const [jobSpecInputKey, setJobSpecInputKey] = useState(0);
 
   const { data: clients, refetch: refetchClients } = useQuery({
     queryKey: ["clients"],
@@ -124,28 +127,46 @@ function NewDemand() {
     }
     const positions = Math.max(1, Number(positionsCount) || 1);
     setSubmitting(true);
-    const { data, error } = await supabase.from("demands").insert({
-      client_id: clientId,
-      title: title.trim(),
-      description: description.trim() || null,
-      engagement,
-      required_skills: skills,
-      location: location.trim() || null,
-      budget_min: budgetMin ? Number(budgetMin) : null,
-      budget_max: budgetMax ? Number(budgetMax) : null,
-      start_date: startDate || null,
-      priority: Number(priority),
-      assigned_to: assignedTo || null,
-      created_by: user.id,
-      status: "open",
-      is_rfo: isRfo,
-      rfo_deadline: isRfo && rfoDeadline ? new Date(rfoDeadline).toISOString() : null,
-      positions_count: positions,
-    }).select("id").single();
-    setSubmitting(false);
-    if (error) return toast.error(error.message);
-    toast.success(tx("Demand created", "Demande créée"));
-    navigate({ to: "/demands/$demandId", params: { demandId: data.id } });
+    try {
+      const { data, error } = await supabase.from("demands").insert({
+        client_id: clientId,
+        title: title.trim(),
+        description: description.trim() || null,
+        engagement,
+        required_skills: skills,
+        location: location.trim() || null,
+        budget_min: budgetMin ? Number(budgetMin) : null,
+        budget_max: budgetMax ? Number(budgetMax) : null,
+        start_date: startDate || null,
+        priority: Number(priority),
+        assigned_to: assignedTo || null,
+        created_by: user.id,
+        status: "open",
+        is_rfo: isRfo,
+        rfo_deadline: isRfo && rfoDeadline ? new Date(rfoDeadline).toISOString() : null,
+        positions_count: positions,
+      }).select("id").single();
+      if (error) throw error;
+
+      if (jobSpecFile) {
+        try {
+          await uploadDemandJobSpec(data.id, jobSpecFile);
+        } catch {
+          toast.warning(tx(
+            "Demand created, but the PDF could not be attached. Open Edit to try again.",
+            "Demande créée, mais le PDF n’a pas pu être joint. Ouvrez Modifier pour réessayer.",
+          ));
+          navigate({ to: "/demands/$demandId", params: { demandId: data.id } });
+          return;
+        }
+      }
+      toast.success(tx("Demand created", "Demande créée"));
+      navigate({ to: "/demands/$demandId", params: { demandId: data.id } });
+    } catch (error) {
+      toast.error((error as Error).message);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -190,13 +211,37 @@ function NewDemand() {
             </div>
 
             <div className="space-y-2">
-              <Label>{tx("Title *", "Titre *")}</Label>
-              <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} placeholder={tx("e.g. Senior React Engineer — 6 months", "ex. Ingénieur React senior — 6 mois")} />
+              <Label htmlFor="new-demand-title">{tx("Title *", "Titre *")}</Label>
+              <Input id="new-demand-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} placeholder={tx("e.g. Senior React Engineer — 6 months", "ex. Ingénieur React senior — 6 mois")} />
             </div>
 
             <div className="space-y-2">
-              <Label>Description</Label>
-              <Textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={5000} rows={5} placeholder={tx("Mission context, team, must-haves…", "Contexte de mission, équipe, impératifs…")} />
+              <Label htmlFor="new-demand-description">Description</Label>
+              <Textarea id="new-demand-description" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={5000} rows={5} placeholder={tx("Mission context, team, must-haves…", "Contexte de mission, équipe, impératifs…")} />
+            </div>
+
+            <div className="space-y-2 rounded-md border bg-muted/30 p-4">
+              <Label htmlFor="new-demand-job-spec">{tx("Job specification (PDF)", "Fiche de poste (PDF)")}</Label>
+              <Input
+                key={jobSpecInputKey}
+                id="new-demand-job-spec"
+                type="file"
+                accept="application/pdf,.pdf"
+                disabled={submitting}
+                onChange={(e) => {
+                  const file = e.target.files?.[0] ?? null;
+                  if (file && !validDemandJobSpecFile(file)) {
+                    toast.error(tx("Choose a PDF file of 10 MB or less", "Choisissez un fichier PDF de 10 Mo maximum"));
+                    e.target.value = "";
+                    setJobSpecFile(null);
+                    return;
+                  }
+                  setJobSpecFile(file);
+                }}
+              />
+              <p className="text-xs text-muted-foreground">
+                {jobSpecFile?.name ?? tx("Optional · PDF only · 10 MB maximum", "Facultatif · PDF uniquement · 10 Mo maximum")}
+              </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -355,7 +400,7 @@ function NewClientForm({ createdBy, onCreated }: { createdBy: string; onCreated:
 
   return (
     <form onSubmit={save} className="space-y-3">
-      <div className="space-y-2"><Label>{tx("Name *", "Nom *")}</Label><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={200} /></div>
+      <div className="space-y-2"><Label htmlFor="new-client-name">{tx("Name *", "Nom *")}</Label><Input id="new-client-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={200} /></div>
       <div className="space-y-2"><Label>{tx("Industry", "Secteur")}</Label><Input value={industry} onChange={(e) => setIndustry(e.target.value)} maxLength={100} /></div>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2"><Label>{tx("Contact name", "Nom du contact")}</Label><Input value={contactName} onChange={(e) => setContactName(e.target.value)} maxLength={200} /></div>

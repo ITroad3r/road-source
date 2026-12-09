@@ -27,6 +27,7 @@ import { CandidateDossier } from "@/components/CandidateDossier";
 import { CandidateDocumentPreview } from "@/components/CandidateDocumentPreview";
 import { CandidateChat } from "@/components/CandidateChat";
 import { CandidateInterview } from "@/components/CandidateInterview";
+import { DemandJobSpecPreview } from "@/components/DemandJobSpecPreview";
 import { canMoveCandidate } from "@/lib/pipeline-workflow";
 
 export const Route = createFileRoute("/_authenticated/demands/$demandId")({
@@ -261,6 +262,15 @@ function DemandDetail() {
             </div>
           )}
           {demand.description && <p className="text-sm whitespace-pre-wrap">{demand.description}</p>}
+          {demand.job_spec_path && (
+            <div className="flex flex-col gap-3 rounded-md border bg-muted/30 p-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="text-sm font-medium">{tx("Job specification", "Fiche de poste")}</p>
+                <p className="truncate text-xs text-muted-foreground">{demand.job_spec_name ?? "PDF"}</p>
+              </div>
+              <DemandJobSpecPreview path={demand.job_spec_path} fileName={demand.job_spec_name} demandTitle={demand.title} />
+            </div>
+          )}
           <div className="flex flex-wrap gap-1.5">
             {demand.required_skills?.map((s: string) => (
               <Badge key={s} variant="secondary" className="text-xs font-normal">{s}</Badge>

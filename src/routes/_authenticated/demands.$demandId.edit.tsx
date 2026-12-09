@@ -17,6 +17,8 @@ import { ArrowLeft, X } from "lucide-react";
 import { useMyRoles } from "@/hooks/useMyRoles";
 import { can } from "@/lib/permissions";
 import { useTranslation } from "react-i18next";
+import { DemandJobSpecPreview } from "@/components/DemandJobSpecPreview";
+import { uploadDemandJobSpec, validDemandJobSpecFile } from "@/lib/demand-job-spec";
 import {
   LIFECYCLE_VALUES,
   LIFECYCLE_LABEL,
@@ -128,6 +130,9 @@ function EditDemand() {
   const [positionsCount, setPositionsCount] = useState("1");
   const [skills, setSkills] = useState<string[]>([]);
   const [skillInput, setSkillInput] = useState("");
+  const [jobSpecFile, setJobSpecFile] = useState<File | null>(null);
+  const [removeJobSpec, setRemoveJobSpec] = useState(false);
+  const [jobSpecInputKey, setJobSpecInputKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -161,34 +166,66 @@ function EditDemand() {
   const updateMutation = useMutation({
     mutationFn: async (values: z.infer<ReturnType<typeof buildDemandSchema>>) => {
       if (!can(roles, "demands.manage")) throw new Error(tx("Demand management access required", "Accès à la gestion des demandes requis"));
-      const { error } = await supabase
-        .from("demands")
-        .update({
-          client_id: values.client_id,
-          title: values.title.trim(),
-          description: values.description?.trim() || null,
-          engagement: values.engagement,
-          required_skills: skills,
-          location: values.location?.trim() || null,
-          budget_min: values.budget_min ? Number(values.budget_min) : null,
-          budget_max: values.budget_max ? Number(values.budget_max) : null,
-          start_date: values.start_date || null,
-          priority: Number(values.priority),
-          assigned_to: values.assigned_to || null,
-          lifecycle: values.lifecycle,
-          commercial_outcome: values.commercial_outcome,
-          lost_reason: values.commercial_outcome === "lost" ? (values.lost_reason || null) : null,
-          is_rfo: values.is_rfo,
-          rfo_deadline: values.is_rfo && values.rfo_deadline ? new Date(values.rfo_deadline).toISOString() : null,
-          positions_count: Math.max(1, Number(values.positions_count) || 1),
-        })
-        .eq("id", demandId);
-      if (error) throw error;
+      let detailsSaved = false;
+      try {
+        const { error } = await supabase
+          .from("demands")
+          .update({
+            client_id: values.client_id,
+            title: values.title.trim(),
+            description: values.description?.trim() || null,
+            engagement: values.engagement,
+            required_skills: skills,
+            location: values.location?.trim() || null,
+            budget_min: values.budget_min ? Number(values.budget_min) : null,
+            budget_max: values.budget_max ? Number(values.budget_max) : null,
+            start_date: values.start_date || null,
+            priority: Number(values.priority),
+            assigned_to: values.assigned_to || null,
+            lifecycle: values.lifecycle,
+            commercial_outcome: values.commercial_outcome,
+            lost_reason: values.commercial_outcome === "lost" ? (values.lost_reason || null) : null,
+            is_rfo: values.is_rfo,
+            rfo_deadline: values.is_rfo && values.rfo_deadline ? new Date(values.rfo_deadline).toISOString() : null,
+            positions_count: Math.max(1, Number(values.positions_count) || 1),
+          })
+          .eq("id", demandId);
+        if (error) throw error;
+        detailsSaved = true;
+
+        const previousPath = demand?.job_spec_path ?? null;
+        let obsoletePath: string | null = null;
+        if (jobSpecFile) {
+          await uploadDemandJobSpec(demandId, jobSpecFile);
+          obsoletePath = previousPath;
+        } else if (removeJobSpec && previousPath) {
+          const { error: removeError } = await supabase
+            .from("demands")
+            .update({ job_spec_path: null, job_spec_name: null })
+            .eq("id", demandId);
+          if (removeError) throw removeError;
+          obsoletePath = previousPath;
+        }
+
+        if (obsoletePath) {
+          const { error: cleanupError } = await supabase.storage.from("demand-specs").remove([obsoletePath]);
+          if (cleanupError) return { cleanupWarning: true };
+        }
+        return { cleanupWarning: false };
+      } catch (error) {
+        if (detailsSaved) {
+          throw new Error(`${tx("Demand details were saved, but the PDF change failed", "Les informations ont été enregistrées, mais la modification du PDF a échoué")}: ${(error as Error).message}`);
+        }
+        throw error;
+      }
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
       qc.invalidateQueries({ queryKey: ["demand", demandId] });
       qc.invalidateQueries({ queryKey: ["demands", "list"] });
       toast.success(tx("Demand updated", "Demande mise à jour"));
+      if (result.cleanupWarning) {
+        toast.warning(tx("The old PDF could not be removed from storage", "L’ancien PDF n’a pas pu être supprimé du stockage"));
+      }
       navigate({ to: "/demands/$demandId", params: { demandId } });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -232,7 +269,7 @@ function EditDemand() {
           <CardContent className="space-y-5">
             <div className="space-y-2">
               <Label>Client *</Label>
-              <Select value={clientId} onValueChange={setClientId}>
+              <Select key={clientId || "no-client"} value={clientId} onValueChange={setClientId}>
                 <SelectTrigger><SelectValue placeholder={tx("Select a client", "Sélectionnez un client")} /></SelectTrigger>
                 <SelectContent>
                   {clients?.map((c) => (
@@ -250,6 +287,58 @@ function EditDemand() {
             <div className="space-y-2">
               <Label>Description</Label>
               <Textarea value={description} onChange={(e) => setDescription(e.target.value)} maxLength={5000} rows={5} />
+            </div>
+
+            <div className="space-y-3 rounded-md border bg-muted/30 p-4">
+              <Label htmlFor="edit-demand-job-spec">
+                {demand.job_spec_path
+                  ? tx("Replace job specification (PDF)", "Remplacer la fiche de poste (PDF)")
+                  : tx("Job specification (PDF)", "Fiche de poste (PDF)")}
+              </Label>
+              {demand.job_spec_path && !removeJobSpec && (
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="min-w-0 truncate text-xs text-muted-foreground">{demand.job_spec_name ?? "PDF"}</p>
+                  <DemandJobSpecPreview path={demand.job_spec_path} fileName={demand.job_spec_name} demandTitle={title} />
+                </div>
+              )}
+              <Input
+                key={jobSpecInputKey}
+                id="edit-demand-job-spec"
+                type="file"
+                accept="application/pdf,.pdf"
+                disabled={updateMutation.isPending || removeJobSpec}
+                onChange={(e) => {
+                  const file = e.target.files?.[0] ?? null;
+                  if (file && !validDemandJobSpecFile(file)) {
+                    toast.error(tx("Choose a PDF file of 10 MB or less", "Choisissez un fichier PDF de 10 Mo maximum"));
+                    e.target.value = "";
+                    setJobSpecFile(null);
+                    return;
+                  }
+                  setJobSpecFile(file);
+                  if (file) setRemoveJobSpec(false);
+                }}
+              />
+              <p className="text-xs text-muted-foreground">
+                {jobSpecFile?.name ?? tx("Optional · PDF only · 10 MB maximum", "Facultatif · PDF uniquement · 10 Mo maximum")}
+              </p>
+              {demand.job_spec_path && (
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-primary"
+                    checked={removeJobSpec}
+                    onChange={(e) => {
+                      setRemoveJobSpec(e.target.checked);
+                      if (e.target.checked) {
+                        setJobSpecFile(null);
+                        setJobSpecInputKey((key) => key + 1);
+                      }
+                    }}
+                  />
+                  {tx("Remove the current PDF when saving", "Supprimer le PDF actuel lors de l’enregistrement")}
+                </label>
+              )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

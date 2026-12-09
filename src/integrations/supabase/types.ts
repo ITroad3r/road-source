@@ -748,6 +748,8 @@ export type Database = {
           engagement: Database["public"]["Enums"]["engagement_type"]
           id: string
           is_rfo: boolean
+          job_spec_name: string | null
+          job_spec_path: string | null
           lifecycle: Database["public"]["Enums"]["demand_lifecycle"]
           location: string | null
           lost_reason: string | null
@@ -773,6 +775,8 @@ export type Database = {
           engagement?: Database["public"]["Enums"]["engagement_type"]
           id?: string
           is_rfo?: boolean
+          job_spec_name?: string | null
+          job_spec_path?: string | null
           lifecycle?: Database["public"]["Enums"]["demand_lifecycle"]
           location?: string | null
           lost_reason?: string | null
@@ -797,6 +801,8 @@ export type Database = {
           engagement?: Database["public"]["Enums"]["engagement_type"]
           id?: string
           is_rfo?: boolean
+          job_spec_name?: string | null
+          job_spec_path?: string | null
           lifecycle?: Database["public"]["Enums"]["demand_lifecycle"]
           location?: string | null
           lost_reason?: string | null

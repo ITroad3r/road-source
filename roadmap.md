@@ -1,5 +1,6 @@
 # Roadmap — Stage 3 draft
 ## Demand job-specification PDFs
+- [x] Fixed only the selected storage-read finding with explicit caller-bound access; verified HRBP and assigned-Sourceur downloads, unassigned-Sourceur denial, cleanup, and marked it fixed.
 - [x] Add private PDF storage and demand document fields with role-bound access.
 - [x] Add bilingual upload to new/edit demand forms and permanent preview/download on demand details.
 - [x] Verify HRBP creation/upload/preview/download/replacement, Operations edit/removal, Sourceur read access and 403 write denial; French mobile and 121 unit tests pass; temporary records cleaned.

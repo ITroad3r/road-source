@@ -253,6 +253,13 @@
       "when": 1796847322814,
       "tag": "0035_add_demand_job_specifications",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796847868847,
+      "tag": "0036_bind_demand_spec_reads_to_caller",
+      "breakpoints": true
     }
   ]
 }

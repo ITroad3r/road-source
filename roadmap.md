@@ -1,4 +1,9 @@
 # Roadmap — Stage 3 draft
+## Demand job-specification PDFs
+- [ ] Add private PDF storage and demand document fields with role-bound access.
+- [ ] Add bilingual upload to new/edit demand forms and permanent preview/download on demand details.
+- [ ] Verify HRBP, Operations and Sourceur workflows, security rules, mobile layout and regressions.
+
 ## Align CV
 - [x] Add Sourcer/HRBP-only two-document AI alignment with factual review and branded PDF export.
 - [x] Match the supplied ITROAD GROUP layout and verify the uploaded examples end-to-end.

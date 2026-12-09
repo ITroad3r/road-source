@@ -232,6 +232,13 @@
       "when": 1796648202581,
       "tag": "0032_job_openings",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796833794055,
+      "tag": "0033_tighten_applicant_cv_uploads",
+      "breakpoints": true
     }
   ]
 }

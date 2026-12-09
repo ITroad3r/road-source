@@ -1,9 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { monthlyFigures, monthlySeries, summarize, isActiveOn } from "./active-resources";
+import { monthlyFigures, monthlySeries, summarize, isActiveOn, activeResourceCountsByClient } from "./active-resources";
 
 const sold = (sell: number, cost: number, pay_type: "monthly" | "daily" = "monthly") => ({ pay_type, cost_amount: cost, sell_amount: sell, currency: "EUR" });
 
 describe("active resources", () => {
+  it("counts each client's resources active today, excluding past departures and future starts", () => {
+    const rows = [
+      { client_id: "a", start_date: "2026-01-01", end_date: null },
+      { client_id: "a", start_date: "2026-12-09", end_date: null },
+      { client_id: "a", start_date: "2026-01-01", end_date: "2026-12-09" },
+      { client_id: "a", start_date: "2026-01-01", end_date: "2026-12-08" },
+      { client_id: "a", start_date: "2026-12-10", end_date: null },
+      { client_id: "b", start_date: "2026-01-01", end_date: null },
+      { client_id: "c", start_date: "2026-12-10", end_date: null },
+    ];
+    const counts = activeResourceCountsByClient(rows, "2026-12-09");
+    expect(counts).toEqual({ a: 3, b: 1 });
+    expect(counts["c"] ?? 0).toBe(0);
+  });
   it("profit repeats every active month: pay 100, sell 200 → 100 per month", () => {
     const rows = [{ client_id: "c", start_date: "2026-01-10", end_date: null, fin: sold(200, 100) }];
     const s = monthlySeries(rows, "2026-01", "2026-03");

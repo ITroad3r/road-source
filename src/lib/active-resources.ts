@@ -23,6 +23,15 @@ export function isActiveOn(r: Pick<ResourceLike, "start_date" | "end_date">, day
   return r.start_date <= day && (r.end_date == null || r.end_date >= day);
 }
 
+/** Client headcounts include only resources active on the selected day. */
+export function activeResourceCountsByClient(rows: readonly ResourceLike[], day: string): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const row of rows) {
+    if (isActiveOn(row, day)) counts[row.client_id] = (counts[row.client_id] ?? 0) + 1;
+  }
+  return counts;
+}
+
 const pad = (n: number) => String(n).padStart(2, "0");
 export const monthKey = (iso: string) => iso.slice(0, 7);
 

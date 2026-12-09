@@ -15,6 +15,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, Search, Briefcase } from "lucide-react";
 import { useMyRoles } from "@/hooks/useMyRoles";
+import { format } from "date-fns";
+import { activeResourceCountsByClient } from "@/lib/active-resources";
 
 export const Route = createFileRoute("/_authenticated/clients/")({
   ssr: false,
@@ -55,6 +57,8 @@ function ClientsPage() {
   const { user } = Route.useRouteContext();
   const { data: roles } = useMyRoles(user.id);
   const canManage = can(roles, "clients.manage");
+  const isCeo = can(roles, "workspace.ceo");
+  const today = format(new Date(), "yyyy-MM-dd");
 
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<ClientRow | null>(null);
@@ -80,6 +84,16 @@ function ClientsPage() {
       const counts: Record<string, number> = {};
       for (const d of data ?? []) counts[d.client_id] = (counts[d.client_id] ?? 0) + 1;
       return counts;
+    },
+  });
+
+  const resourceCounts = useQuery({
+    queryKey: ["active-resources", "client-counts", user.id, today],
+    enabled: isCeo,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("active_resources").select("client_id, start_date, end_date");
+      if (error) throw error;
+      return activeResourceCountsByClient(data ?? [], today);
     },
   });
 
@@ -159,7 +173,7 @@ function ClientsPage() {
                   <TableHead>{tx("Industry", "Secteur")}</TableHead>
                   <TableHead>Contact</TableHead>
                   <TableHead>{tx("Demands", "Demandes")}</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead className="text-right">{isCeo ? tx("Active resources", "Ressources actives") : "Actions"}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -192,7 +206,11 @@ function ClientsPage() {
                       </Link>
                     </TableCell>
                     <TableCell className="text-right">
-                      {canManage && (
+                      {isCeo ? (
+                        <span title={tx("Resources active today", "Ressources actives aujourd’hui")}>
+                          {resourceCounts.isError ? tx("Unavailable", "Indisponible") : resourceCounts.isPending ? "…" : resourceCounts.data?.[c.id] ?? 0}
+                        </span>
+                      ) : canManage && (
                         <div className="inline-flex gap-1">
                           <Button variant="ghost" size="icon" onClick={() => openEdit(c)}>
                             <Pencil className="h-4 w-4" />

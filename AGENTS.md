@@ -22,3 +22,4 @@
 - Public Job Openings (/jobs, /jobs/$jobId) read open job_openings anonymously; applicants insert job_applications and upload CVs to private job-applications/<jobId>/ only for open jobs; only jobs.manage (Sourceur/HRBP) manage, staff read CVs via signed URLs.
 - Analytics date windows use lib/analytics-period.ts with viewer-local inclusive day boundaries, Monday-based weeks and URL-persisted selections; Financials filters placement dates without changing contract-total math.
 - Resource Today analytics use a day-bounded monthly series (monthly run-rate, not daily proration); selected period bounds drive resource counts and client charts consistently.
+- CEO client headcounts reuse activeResourceCountsByClient in lib/active-resources.ts and fetch only resource client/date fields, so date boundaries match resource analytics without reading compensation.

@@ -1,3 +1,5 @@
+import { AnalyticsPeriodControl } from "@/components/AnalyticsPeriodControl";
+import { periodBounds, periodSearch } from "@/lib/analytics-period";
 import { can } from "@/lib/permissions";
 import { useTx } from "@/hooks/use-tx";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -6,8 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useMyRoles } from "@/hooks/useMyRoles";
-import { useMemo, useState } from "react";
-import { differenceInDays, format, subDays } from "date-fns";
+import { differenceInDays, format } from "date-fns";
 import { BarChart3, Trophy, Clock, Users, TrendingUp, Target } from "lucide-react";
 import { useDashFinancials } from "@/components/dashboards/data";
 import { financialKpis } from "@/lib/dashboard-kpis";
@@ -16,6 +17,7 @@ import { AnalyticsCurrencyControl } from "@/components/AnalyticsCurrencyControl"
 
 export const Route = createFileRoute("/_authenticated/reports")({
   ssr: false,
+  validateSearch: periodSearch,
   head: () => ({ meta: [
     { title: "Reports & Analytics \u2014 RoadSource" },
     { name: "description", content: "Analyze RoadSource sourcing performance, client outcomes and placement timelines." },
@@ -54,36 +56,39 @@ function ReportsPage() {
   const { tx } = useTx();
   const { user } = Route.useRouteContext();
   const { data: roles, isLoading: rolesLoading } = useMyRoles(user.id);
-  const [rangeDays, setRangeDays] = useState<number>(90);
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const bounds = (periodBounds(["30", "60", "90", "custom"].includes(search.period ?? "") ? search.period! : "90", search.from, search.to) ?? periodBounds("90"))!;
+  const since = bounds.start;
+  const until = bounds.end;
 
   const canView = can(roles, "reports.view");
   const canFinancials = can(roles, "financials.view");
   const financials = useDashFinancials(roles ?? []);
   const fx = useAnalyticsCurrency(canFinancials);
 
-  const since = useMemo(() => subDays(new Date(), rangeDays).toISOString(), [rangeDays]);
 
   const { data: demands } = useQuery({
-    queryKey: ["reports", "demands", rangeDays],
+    queryKey: ["reports", "demands", since, until],
     enabled: canView,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("demands")
         .select("id,title,status,created_at,updated_at,assigned_to,client_id,clients(name)")
-        .gte("created_at", since);
+        .gte("created_at", since).lte("created_at", until);
       if (error) throw error;
       return data as unknown as Demand[];
     },
   });
 
   const { data: candidates } = useQuery({
-    queryKey: ["reports", "candidates", rangeDays],
+    queryKey: ["reports", "candidates", since, until],
     enabled: canView,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("demand_candidates")
         .select("id,stage,created_at,updated_at,submitted_by,demand_id,cv_id")
-        .gte("created_at", since);
+        .gte("created_at", since).lte("created_at", until);
       if (error) throw error;
       return data as Candidate[];
     },
@@ -199,26 +204,8 @@ function ReportsPage() {
             {tx("Sourcer performance, client win rates, and time-to-fill metrics.", "Performance des sourceurs, taux de succès clients et délais de recrutement.")}
           </p>
         </div>
-        <div className="flex gap-2">
-          {[30, 90, 180, 365].map((d) => (
-            <button
-              key={d}
-              onClick={() => setRangeDays(d)}
-              className={`text-sm px-3 py-1.5 rounded-md border transition ${
-                rangeDays === d
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-background hover:bg-muted"
-              }`}
-            >
-              {d}d
-            </button>
-          ))}
-        </div>
+        <AnalyticsPeriodControl value={{ ...search, period: search.period ?? "90" }} options={["30", "60", "90", "custom"]} onChange={(value) => navigate({ search: (prev) => ({ ...prev, ...value }), replace: true })} />
       </header>
-
-      <p className="text-xs text-muted-foreground">
-        Showing data since {format(new Date(since), "MMM d, yyyy")}
-      </p>
 
       {/* KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

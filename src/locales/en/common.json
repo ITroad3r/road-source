@@ -150,6 +150,7 @@
     "salary": "Salary"
   },
   "financials": {
+    "periodBasis": "Time ranges filter by placement date; contract totals are unchanged.",
     "pageTitle": "Financials — RoadSource",
     "title": "Financials",
     "subtitle": "Revenue, operational cost and net margin across the pipeline.",
@@ -347,12 +348,13 @@
       "approvedPlacements_other": "{{count}} with final approval"
     },
     "ceo": {
-      "title": "Executive view · {{name}}",
+      "title": "Executive View",
       "subtitle": "Company-wide indicators computed from live data.",
       "activeHint": "{{count}} active",
       "approvedOnly": "Approved TJM only",
       "marginRate": "{{pct}}% of client TJM",
       "distribution": "Pipeline distribution",
+      "periodTrend": "Trend in selected period",
       "trend": "Last 6 months",
       "unavailableTitle": "Not available yet",
       "unavailableBody": "Revenue targets, time-to-fill and contract revenue are not shown: the app does not record targets, and contract values are only partially filled. Financial figures use approved TJM only."

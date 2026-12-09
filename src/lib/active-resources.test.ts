@@ -20,3 +20,19 @@ describe("active resources", () => {
     expect(isActiveOn(rows[0]!, "2026-02-11")).toBe(false);
   });
 });
+
+describe("resource analytics day filters", () => {
+  it("Today counts only today's active resources, joins and departures and preserves monthly run-rate", () => {
+    const rows = [
+      { client_id: "c", start_date: "2026-12-01", end_date: "2026-12-08", fin: sold(200, 100) },
+      { client_id: "c", start_date: "2026-12-09", end_date: null, fin: sold(200, 100) },
+      { client_id: "c", start_date: "2026-12-10", end_date: null, fin: sold(200, 100) },
+    ];
+    expect(monthlySeries(rows, "2026-12", "2026-12", { fromDay: "2026-12-09", toDay: "2026-12-09" })[0]).toMatchObject({ active: 1, joined: 1, left: 0, profit: 100 });
+  });
+  it("Last month includes only its joins, departures and recurring financial totals", () => {
+    const rows = [{ client_id: "c", start_date: "2026-11-01", end_date: "2026-11-30", fin: sold(200, 100) }];
+    const series = monthlySeries(rows, "2026-11", "2026-11");
+    expect(summarize(series, rows, "2026-11-30")).toMatchObject({ activeNow: 1, joined: 1, left: 1, periodProfit: 100 });
+  });
+});

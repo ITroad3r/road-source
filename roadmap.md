@@ -82,3 +82,8 @@
 - [x] Add dated EUR/USD conversion controls to financial analytics and reports, in EN/FR.
 - [x] Test currency rules and verify signed-in analytics and inputs (98 unit tests; temporary CEO account; real MAD/EUR/USD conversion totals and French mobile checks).
 - [x] Explain app-only self-hosting with Lovable Cloud retained, including auth and AI limitations.
+
+## CEO view updates
+- [x] Rename and reorder CEO navigation and remove the name suffix from Executive View.
+- [x] Add calendar date ranges to Executive View, Reports and Financials; add Today/Last month to Active Resources.
+- [x] Verify inclusive date filtering (112 unit tests); EN desktop/FR mobile browser checks with mocked CEO data, menu order and interactive calendars; build OK.

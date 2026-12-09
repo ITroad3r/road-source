@@ -48,13 +48,15 @@ function monthBounds(key: string) {
 export type MonthPoint = { month: string; active: number; joined: number; left: number; revenue: number; cost: number; profit: number };
 
 /** Per month: people active at any point, joiners, leavers and the monthly revenue/cost/profit they generate. */
-export function monthlySeries(rows: readonly ResourceLike[], fromMonth: string, toMonth: string): MonthPoint[] {
+export function monthlySeries(rows: readonly ResourceLike[], fromMonth: string, toMonth: string, days?: { fromDay: string; toDay: string }): MonthPoint[] {
   return monthRange(fromMonth, toMonth).map((month) => {
-    const { start, end } = monthBounds(month);
+    const bounds = monthBounds(month);
+    const start = days && days.fromDay > bounds.start ? days.fromDay : bounds.start;
+    const end = days && days.toDay < bounds.end ? days.toDay : bounds.end;
     const p: MonthPoint = { month, active: 0, joined: 0, left: 0, revenue: 0, cost: 0, profit: 0 };
     for (const r of rows) {
-      if (monthKey(r.start_date) === month) p.joined += 1;
-      if (r.end_date && monthKey(r.end_date) === month) p.left += 1;
+      if (r.start_date >= start && r.start_date <= end) p.joined += 1;
+      if (r.end_date && r.end_date >= start && r.end_date <= end) p.left += 1;
       if (r.start_date <= end && (r.end_date == null || r.end_date >= start)) {
         p.active += 1;
         const f = monthlyFigures(r.fin);

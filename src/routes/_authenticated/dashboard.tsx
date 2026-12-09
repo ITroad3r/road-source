@@ -1,3 +1,4 @@
+import { periodSearch, type PeriodSearch } from "@/lib/analytics-period";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -17,7 +18,7 @@ import { TodayInterviews } from "@/components/dashboards/TodayInterviews";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   ssr: false,
-  validateSearch: (s: Record<string, unknown>): { ws?: string } => (typeof s.ws === "string" ? { ws: s.ws } : {}),
+  validateSearch: (s: Record<string, unknown>): PeriodSearch & { ws?: string } => ({ ...periodSearch(s), ...(typeof s["ws"] === "string" ? { ws: s["ws"] } : {}) }),
   head: () => ({
     meta: [
       { title: "Dashboard — RoadSource" },

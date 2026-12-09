@@ -150,6 +150,7 @@
     "salary": "Salaire"
   },
   "financials": {
+    "periodBasis": "Les périodes filtrent par date de placement ; les totaux des contrats restent inchangés.",
     "pageTitle": "Finances — RoadSource",
     "title": "Finances",
     "subtitle": "Revenus, coûts opérationnels et marge nette sur l'ensemble du pipeline.",
@@ -347,12 +348,13 @@
       "approvedPlacements_other": "{{count}} avec validation finale"
     },
     "ceo": {
-      "title": "Vue direction · {{name}}",
+      "title": "Vue direction",
       "subtitle": "Indicateurs de l'entreprise calculés à partir des données réelles.",
       "activeHint": "{{count}} actives",
       "approvedOnly": "TJM validés uniquement",
       "marginRate": "{{pct}} % du TJM client",
       "distribution": "Répartition du pipeline",
+      "periodTrend": "Évolution sur la période sélectionnée",
       "trend": "6 derniers mois",
       "unavailableTitle": "Pas encore disponible",
       "unavailableBody": "Les objectifs de chiffre d'affaires, le délai de pourvoi et le CA des contrats ne sont pas affichés : l'application n'enregistre pas d'objectifs et les valeurs de contrat sont incomplètes. Les chiffres financiers n'utilisent que les TJM validés."

@@ -1,3 +1,7 @@
+import { getRouteApi } from "@tanstack/react-router";
+import { differenceInCalendarMonths, parseISO } from "date-fns";
+import { AnalyticsPeriodControl } from "@/components/AnalyticsPeriodControl";
+import { periodBounds, inPeriod } from "@/lib/analytics-period";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,7 +16,7 @@ import { useAnalyticsCurrency } from "@/hooks/use-analytics-currency";
 import { AnalyticsCurrencyControl } from "@/components/AnalyticsCurrencyControl";
 
 const STAGES = ["identified", "contacted", "screened", "submitted", "client_interview", "offer", "placed", "rejected", "withdrawn"] as const;
-const PERIODS = ["all", "30", "90", "365"] as const;
+const dashboardRoute = getRouteApi("/_authenticated/dashboard");
 
 // CEO workspace: strictly read-only (no action buttons). Every figure is computed from rows RLS returns.
 export function CeoDashboard({ fullName, roles }: { fullName: string | null; roles: string[] }) {
@@ -21,7 +25,9 @@ export function CeoDashboard({ fullName, roles }: { fullName: string | null; rol
   const demandsQ = useDashDemands();
   const candsQ = useDashCandidates();
   const finsQ = useDashFinancials(roles);
-  const [period, setPeriod] = useState<(typeof PERIODS)[number]>("all");
+  const search = dashboardRoute.useSearch();
+  const navigate = dashboardRoute.useNavigate();
+  const period = search.period ?? "all";
   const [client, setClient] = useState("all");
   const [demand, setDemand] = useState("all");
 
@@ -32,14 +38,14 @@ export function CeoDashboard({ fullName, roles }: { fullName: string | null; rol
   }, [demandsQ.data]);
 
   const { demands, cands, fins } = useMemo(() => {
-    const since = period === "all" ? null : new Date(Date.now() - Number(period) * 864e5).toISOString();
+    const bounds = periodBounds(period, search.from, search.to);
     const ds = (demandsQ.data ?? []).filter((d) =>
-      (client === "all" || d.client_id === client) && (demand === "all" || d.id === demand) && (!since || d.created_at >= since));
+      (client === "all" || d.client_id === client) && (demand === "all" || d.id === demand) && inPeriod(d.created_at, bounds));
     const allIds = new Set((demandsQ.data ?? []).filter((d) => (client === "all" || d.client_id === client) && (demand === "all" || d.id === demand)).map((d) => d.id));
-    const cs = (candsQ.data ?? []).filter((c) => allIds.has(c.demand_id) && (!since || c.created_at >= since));
+    const cs = (candsQ.data ?? []).filter((c) => allIds.has(c.demand_id) && inPeriod(c.created_at, bounds));
     const cids = new Set(cs.map((c) => c.id));
     return { demands: ds, cands: cs, fins: (finsQ.data ?? []).filter((f) => cids.has(f.demand_candidate_id)) };
-  }, [demandsQ.data, candsQ.data, finsQ.data, period, client, demand]);
+  }, [demandsQ.data, candsQ.data, finsQ.data, period, search.from, search.to, client, demand]);
 
   const loading = demandsQ.isLoading || candsQ.isLoading || finsQ.isLoading;
   const fk = financialKpis(fins.map((f) => ({ ...f,
@@ -50,7 +56,8 @@ export function CeoDashboard({ fullName, roles }: { fullName: string | null; rol
   const h = hrbpKpis(cands);
   const p = placementStats(cands);
   const dist = pipelineDistribution(cands, STAGES).map((r) => ({ ...r, label: t(`dash.stage.${r.stage}`) }));
-  const trend = monthlyTrend(demands, cands, new Date());
+  const trendBounds = periodBounds(period, search.from, search.to);
+  const trend = monthlyTrend(demands, cands, trendBounds ? parseISO(trendBounds.toDay) : new Date(), trendBounds ? differenceInCalendarMonths(parseISO(trendBounds.toDay), parseISO(trendBounds.fromDay)) + 1 : 6);
   const v = (x: number | string) => (loading ? "…" : x);
   const na = t("dash.na");
   const money = (n: number | null) => (n == null ? na : fx.money(n));
@@ -58,17 +65,14 @@ export function CeoDashboard({ fullName, roles }: { fullName: string | null; rol
 
   return (
     <div className="space-y-6">
-      <DashHeader title={t("dash.ceo.title", { name: fullName?.split(" ")[0] ?? "" })} subtitle={t("dash.ceo.subtitle")}>
+      <DashHeader title={t("dash.ceo.title")} subtitle={t("dash.ceo.subtitle")}>
         <Badge variant="outline" className="gap-1 h-8"><Eye className="h-3.5 w-3.5" />{t("dash.readOnly")}</Badge>
       </DashHeader>
       <AnalyticsCurrencyControl {...fx} />
 
       <Card>
         <CardContent className="p-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <Select value={period} onValueChange={(x) => setPeriod(x as typeof period)}>
-            <SelectTrigger aria-label={t("dash.f.period")}><SelectValue /></SelectTrigger>
-            <SelectContent>{PERIODS.map((x) => <SelectItem key={x} value={x}>{t(`dash.f.p${x}`)}</SelectItem>)}</SelectContent>
-          </Select>
+          <div className="sm:col-span-3"><AnalyticsPeriodControl value={{ ...search, period }} options={["all", "30", "60", "90", "custom"]} onChange={(value) => navigate({ search: (prev) => ({ ...prev, ...value }), replace: true })} /></div>
           <Select value={client} onValueChange={(x) => { setClient(x); setDemand("all"); }}>
             <SelectTrigger aria-label={t("dash.f.client")}><SelectValue /></SelectTrigger>
             <SelectContent><SelectItem value="all">{t("dash.f.allClients")}</SelectItem>{clients.map(([id, n]) => <SelectItem key={id} value={id}>{n}</SelectItem>)}</SelectContent>
@@ -102,7 +106,7 @@ export function CeoDashboard({ fullName, roles }: { fullName: string | null; rol
             </BarChart>
           </ResponsiveContainer></div>
         </Panel>
-        <Panel title={t("dash.ceo.trend")} icon={Activity} loading={loading} error={demandsQ.error}>
+        <Panel title={trendBounds ? t("dash.ceo.periodTrend") : t("dash.ceo.trend")} icon={Activity} loading={loading} error={demandsQ.error}>
           <div className="h-64 p-2"><ResponsiveContainer width="100%" height="100%">
             <LineChart data={trend} margin={{ left: -10, right: 16 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />

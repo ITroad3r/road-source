@@ -46,8 +46,10 @@ function AuthLayout() {
   const hasBusinessRole = can(roles, "candidates.view");
   const canSeeReports = can(roles, "reports.view");
 
+  const isCeo = roles?.includes("ceo") ?? false;
+  const ceoOrder = ["/dashboard", "/active-resources", "/reports", "/financials", "/demands", "/clients", "/talent-hub", "/align-cv", "/compensation", "/notifications", "/profile"];
   const navItems = [
-    { to: "/dashboard", label: t("nav.myDemands"), icon: LayoutDashboard },
+    { to: "/dashboard", label: isCeo ? tx("Executive View", "Vue direction") : t("nav.myDemands"), icon: LayoutDashboard },
     ...(hasBusinessRole ? [{ to: "/demands" as const, label: t("nav.allDemands"), icon: Briefcase }] : []),
     ...(canCreateDemand ? [{ to: "/demands/new" as const, label: t("nav.newDemand"), icon: FilePlus }] : []),
     ...(can(roles, "clients.view") ? [{ to: "/clients" as const, label: t("nav.clients"), icon: Building2 }] : []),
@@ -62,6 +64,10 @@ function AuthLayout() {
     { to: "/profile", label: t("nav.profile"), icon: User },
     ...(isAdmin ? [{ to: "/admin/users" as const, label: t("nav.usersRoles"), icon: Shield }] : []),
   ] as const;
+  const orderedNavItems = isCeo ? [...navItems].sort((a, b) => {
+    const rank = (path: string) => { const i = ceoOrder.indexOf(path); return i < 0 ? ceoOrder.length : i; };
+    return rank(a.to) - rank(b.to);
+  }) : navItems;
 
   const SidebarBody = (
     <>
@@ -79,7 +85,7 @@ function AuthLayout() {
         </Link>
       </div>
       <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-        {navItems.map((item) => {
+        {orderedNavItems.map((item) => {
           const active = pathname.startsWith(item.to);
           return (
             <Link

@@ -1,3 +1,5 @@
+import { AnalyticsPeriodControl } from "@/components/AnalyticsPeriodControl";
+import { periodBounds, periodSearch, inPeriod } from "@/lib/analytics-period";
 import { can } from "@/lib/permissions";
 import { useTx } from "@/hooks/use-tx";
 import { createFileRoute } from "@tanstack/react-router";
@@ -25,6 +27,7 @@ import { AnalyticsCurrencyControl } from "@/components/AnalyticsCurrencyControl"
 
 export const Route = createFileRoute("/_authenticated/financials")({
   ssr: false,
+  validateSearch: periodSearch,
   head: () => ({ meta: [
     { title: "Financials \u2014 RoadSource" },
     { name: "description", content: "Review RoadSource approved daily rates, revenue and margins according to your role." },
@@ -63,6 +66,9 @@ type Row = {
 
 function Financials() {
   const { user } = Route.useRouteContext();
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const bounds = periodBounds(search.period ?? "all", search.from, search.to);
   const { t } = useTranslation();
   const { data: roles, isLoading: rolesLoading } = useMyRoles(user.id);
   const canView = can(roles, "financials.view");
@@ -99,7 +105,7 @@ function Financials() {
     },
   });
 
-  const filtered = (rows ?? []).filter((r) => stageFilter === "all" || (stageFilter === "qualified" ? r.qualification_status === "qualified" : r.stage === stageFilter));
+  const filtered = (rows ?? []).filter((r) => (stageFilter === "all" || (stageFilter === "qualified" ? r.qualification_status === "qualified" : r.stage === stageFilter)) && inPeriod(r.candidate_financials[0]?.placement_date, bounds));
 
   // Executive aggregates: revenue = client_rate * days, cost = candidate_rate * days, profit = margin * days
   // Days estimate: contract_duration_months * 20 working days
@@ -173,6 +179,8 @@ function Financials() {
         </Select>
       </header>
       <AnalyticsCurrencyControl {...fx} />
+      {roles?.includes("ceo") && <AnalyticsPeriodControl value={{ ...search, period: search.period ?? "all" }} options={["all", "today", "this-week", "last-week", "7", "custom"]} onChange={(value) => navigate({ search: (prev) => ({ ...prev, ...value }), replace: true })} />}
+      {roles?.includes("ceo") && <p className="text-xs text-muted-foreground">{t("financials.periodBasis")}</p>}
 
       {/* Executive KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

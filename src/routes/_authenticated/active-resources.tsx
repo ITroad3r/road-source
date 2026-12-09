@@ -1,3 +1,4 @@
+import { periodSearch } from "@/lib/analytics-period";
 import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -27,6 +28,7 @@ import { formatMoney } from "@/lib/currency";
 
 export const Route = createFileRoute("/_authenticated/active-resources")({
   ssr: false,
+  validateSearch: periodSearch,
   head: () => ({ meta: [
     { title: "Active Resources — RoadSource" },
     { name: "description", content: "Placed resources currently working at RoadSource clients." },

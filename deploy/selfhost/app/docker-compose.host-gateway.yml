@@ -1,0 +1,6 @@
+# Optional (APP_API_VIA_HOST_GATEWAY=true): resolve the public API domain to the Docker host,
+# so server-side rendering reaches the host's Nginx without leaving the machine.
+services:
+  app:
+    extra_hosts:
+      - "${API_DOMAIN:?}:host-gateway"

@@ -1,0 +1,852 @@
+cgrant|active_resource_financials|anon#65c180c6f6
+cgrant|active_resource_financials|authenticated#65c180c6f6
+cgrant|active_resource_financials|service_role#65c180c6f6
+cgrant|active_resources|anon#2e0d38d6fd
+cgrant|active_resources|authenticated#2e0d38d6fd
+cgrant|active_resources|service_role#2e0d38d6fd
+cgrant|activity_log|anon#d98542f5ce
+cgrant|activity_log|authenticated#47974446c8
+cgrant|activity_log|service_role#47974446c8
+cgrant|candidate_chat_messages|anon#0246745f67
+cgrant|candidate_chat_messages|authenticated#2f056ba841
+cgrant|candidate_chat_messages|service_role#6398f2b25b
+cgrant|candidate_chat_reads|anon#bd867362ab
+cgrant|candidate_chat_reads|authenticated#926066982b
+cgrant|candidate_chat_reads|service_role#30a291b313
+cgrant|candidate_dossiers|anon#9f7fbb6a81
+cgrant|candidate_dossiers|authenticated#9f7fbb6a81
+cgrant|candidate_dossiers|service_role#9f7fbb6a81
+cgrant|candidate_financials|anon#d5954be011
+cgrant|candidate_financials|authenticated#d678b1612c
+cgrant|candidate_financials|service_role#d678b1612c
+cgrant|candidate_interviews|anon#1ebcd81133
+cgrant|candidate_interviews|authenticated#1ebcd81133
+cgrant|candidate_interviews|service_role#1ebcd81133
+cgrant|clients|anon#e70b2fc0e3
+cgrant|clients|authenticated#0fab67cae3
+cgrant|clients|service_role#0fab67cae3
+cgrant|compensation_audit|anon#9243f9162c
+cgrant|compensation_audit|authenticated#9243f9162c
+cgrant|compensation_audit|service_role#9243f9162c
+cgrant|compensation_proposals|anon#1b87f417ef
+cgrant|compensation_proposals|authenticated#1b87f417ef
+cgrant|compensation_proposals|service_role#1b87f417ef
+cgrant|demand_candidates|anon#33122242bb
+cgrant|demand_candidates|authenticated#e469547921
+cgrant|demand_candidates|service_role#e469547921
+cgrant|demands|anon#0edb4e5eb0
+cgrant|demands|authenticated#7eb94e5c97
+cgrant|demands|service_role#7eb94e5c97
+cgrant|generated_cvs|anon#dcb29704cc
+cgrant|generated_cvs|authenticated#7a4ad9e58a
+cgrant|generated_cvs|service_role#7a4ad9e58a
+cgrant|job_applications|anon#e4c115d5fb
+cgrant|job_applications|authenticated#e4c115d5fb
+cgrant|job_applications|service_role#e4c115d5fb
+cgrant|job_openings|anon#233242d21c
+cgrant|job_openings|authenticated#233242d21c
+cgrant|job_openings|service_role#233242d21c
+cgrant|notifications|anon#15e7b78d14
+cgrant|notifications|authenticated#9a5c1ac1d5
+cgrant|notifications|service_role#9a5c1ac1d5
+cgrant|profiles|anon#f43e570d18
+cgrant|profiles|authenticated#df374058ef
+cgrant|profiles|service_role#df374058ef
+cgrant|role_audit_log|anon#26970c2440
+cgrant|role_audit_log|authenticated#b9e02023db
+cgrant|role_audit_log|service_role#b9e02023db
+cgrant|talent_hub_cvs|anon#f1cf9a257d
+cgrant|talent_hub_cvs|authenticated#c826d0a5c5
+cgrant|talent_hub_cvs|service_role#c826d0a5c5
+cgrant|user_roles_backup_rbac|anon#a507d63d0a
+cgrant|user_roles_backup_rbac|authenticated#0e7bc501ec
+cgrant|user_roles_backup_rbac|service_role#0e7bc501ec
+cgrant|user_roles|anon#768d600ea7
+cgrant|user_roles|authenticated#7fc36e507c
+cgrant|user_roles|service_role#7fc36e507c
+col|active_resource_financials.cost_amount#761fc45a82
+col|active_resource_financials.currency#28cae4d7ff
+col|active_resource_financials.pay_type#a17ab6c3c2
+col|active_resource_financials.resource_id#836fd58d9f
+col|active_resource_financials.sell_amount#761fc45a82
+col|active_resource_financials.updated_at#672d3af26a
+col|active_resources.client_id#836fd58d9f
+col|active_resources.contract_type#2631fee3d4
+col|active_resources.created_at#672d3af26a
+col|active_resources.created_by#f33d6490e5
+col|active_resources.demand_candidate_id#f33d6490e5
+col|active_resources.email#79860fb392
+col|active_resources.end_date#b7332b3b5e
+col|active_resources.full_name#8599de9dee
+col|active_resources.id#e55af8b0f0
+col|active_resources.job_title#79860fb392
+col|active_resources.notes#79860fb392
+col|active_resources.phone#79860fb392
+col|active_resources.start_date#b15b8774ce
+col|active_resources.updated_at#672d3af26a
+col|activity_log.author_id#f33d6490e5
+col|activity_log.body#8599de9dee
+col|activity_log.created_at#672d3af26a
+col|activity_log.cv_id#f33d6490e5
+col|activity_log.demand_candidate_id#f33d6490e5
+col|activity_log.demand_id#f33d6490e5
+col|activity_log.id#e55af8b0f0
+col|activity_log.kind#cea32ad081
+col|activity_log.metadata#9c9abb313b
+col|activity_log.updated_at#672d3af26a
+col|candidate_chat_messages.body#8599de9dee
+col|candidate_chat_messages.created_at#c3aea16394
+col|candidate_chat_messages.demand_candidate_id#836fd58d9f
+col|candidate_chat_messages.id#e55af8b0f0
+col|candidate_chat_messages.room#8599de9dee
+col|candidate_chat_messages.sender_id#836fd58d9f
+col|candidate_chat_messages.sender_name#5ced6c5eec
+col|candidate_chat_reads.demand_candidate_id#836fd58d9f
+col|candidate_chat_reads.last_read_at#4e808b7d1d
+col|candidate_chat_reads.room#8599de9dee
+col|candidate_chat_reads.user_id#836fd58d9f
+col|candidate_dossiers.availability_notes#79860fb392
+col|candidate_dossiers.city#79860fb392
+col|candidate_dossiers.communicated_at#03d9f475ce
+col|candidate_dossiers.communication_method#79860fb392
+col|candidate_dossiers.contact_observations#79860fb392
+col|candidate_dossiers.country#79860fb392
+col|candidate_dossiers.currency#28cae4d7ff
+col|candidate_dossiers.current_contract_type#79860fb392
+col|candidate_dossiers.current_pay#761fc45a82
+col|candidate_dossiers.current_pay_type#79860fb392
+col|candidate_dossiers.demand_candidate_id#836fd58d9f
+col|candidate_dossiers.employment_status#79860fb392
+col|candidate_dossiers.expected_joining_date#b7332b3b5e
+col|candidate_dossiers.psychological_pdf#79860fb392
+col|candidate_dossiers.psychological_score#761fc45a82
+col|candidate_dossiers.screening_observations#79860fb392
+col|candidate_dossiers.technical_pdf#79860fb392
+col|candidate_dossiers.technical_score#761fc45a82
+col|candidate_dossiers.updated_at#672d3af26a
+col|candidate_financials.amendment_pending#b51be08af7
+col|candidate_financials.candidate_rate#761fc45a82
+col|candidate_financials.client_rate#761fc45a82
+col|candidate_financials.contract_duration_months#5133ea82ff
+col|candidate_financials.created_at#672d3af26a
+col|candidate_financials.currency#f725208eba
+col|candidate_financials.demand_candidate_id#836fd58d9f
+col|candidate_financials.id#e55af8b0f0
+col|candidate_financials.margin#761fc45a82
+col|candidate_financials.notes#79860fb392
+col|candidate_financials.placement_date#b7332b3b5e
+col|candidate_financials.tjm_approved_at#03d9f475ce
+col|candidate_financials.tjm_approved_by#f33d6490e5
+col|candidate_financials.tjm_status#8dd0713b4c
+col|candidate_financials.updated_at#672d3af26a
+col|candidate_interviews.created_at#672d3af26a
+col|candidate_interviews.demand_candidate_id#836fd58d9f
+col|candidate_interviews.id#e55af8b0f0
+col|candidate_interviews.location#5ced6c5eec
+col|candidate_interviews.meeting_url#5ced6c5eec
+col|candidate_interviews.mode#8599de9dee
+col|candidate_interviews.notes#5ced6c5eec
+col|candidate_interviews.starts_at#baad7b5fd9
+col|candidate_interviews.timezone#8599de9dee
+col|candidate_interviews.updated_at#672d3af26a
+col|clients.contact_email#79860fb392
+col|clients.contact_name#79860fb392
+col|clients.contact_phone#79860fb392
+col|clients.created_at#672d3af26a
+col|clients.created_by#f33d6490e5
+col|clients.id#e55af8b0f0
+col|clients.industry#79860fb392
+col|clients.name#8599de9dee
+col|clients.notes#79860fb392
+col|clients.updated_at#672d3af26a
+col|compensation_audit.action#8599de9dee
+col|compensation_audit.actor_id#836fd58d9f
+col|compensation_audit.actor_role#e005e353d3
+col|compensation_audit.comment#79860fb392
+col|compensation_audit.created_at#672d3af26a
+col|compensation_audit.currency#8599de9dee
+col|compensation_audit.cv_id#836fd58d9f
+col|compensation_audit.demand_candidate_id#836fd58d9f
+col|compensation_audit.demand_id#836fd58d9f
+col|compensation_audit.frequency#79860fb392
+col|compensation_audit.from_status#b9d6e6c705
+col|compensation_audit.id#75b87920ff
+col|compensation_audit.new_amount#a9515a24b5
+col|compensation_audit.new_contract_type#2631fee3d4
+col|compensation_audit.old_amount#a9515a24b5
+col|compensation_audit.old_contract_type#2631fee3d4
+col|compensation_audit.proposal_id#836fd58d9f
+col|compensation_audit.to_status#02ad2335ef
+col|compensation_proposals.created_at#672d3af26a
+col|compensation_proposals.currency#28cae4d7ff
+col|compensation_proposals.demand_candidate_id#836fd58d9f
+col|compensation_proposals.final_amount#a9515a24b5
+col|compensation_proposals.final_at#03d9f475ce
+col|compensation_proposals.final_by#f33d6490e5
+col|compensation_proposals.final_contract_type#2631fee3d4
+col|compensation_proposals.id#e55af8b0f0
+col|compensation_proposals.last_return_reason#79860fb392
+col|compensation_proposals.manager_amount#a9515a24b5
+col|compensation_proposals.manager_at#03d9f475ce
+col|compensation_proposals.manager_by#f33d6490e5
+col|compensation_proposals.manager_comment#79860fb392
+col|compensation_proposals.manager_contract_type#2631fee3d4
+col|compensation_proposals.operations_comment#79860fb392
+col|compensation_proposals.original_amount#a9515a24b5
+col|compensation_proposals.original_contract_type#2631fee3d4
+col|compensation_proposals.original_submitted_at#03d9f475ce
+col|compensation_proposals.original_submitted_by#f33d6490e5
+col|compensation_proposals.proposed_amount#a9515a24b5
+col|compensation_proposals.proposed_at#03d9f475ce
+col|compensation_proposals.proposed_by#f33d6490e5
+col|compensation_proposals.proposed_contract_type#2631fee3d4
+col|compensation_proposals.status#b6464b5cc1
+col|compensation_proposals.updated_at#672d3af26a
+col|compensation_proposals.version#4d70c991a4
+col|demand_candidates.created_at#672d3af26a
+col|demand_candidates.cv_id#836fd58d9f
+col|demand_candidates.decided_at#03d9f475ce
+col|demand_candidates.decided_by#f33d6490e5
+col|demand_candidates.decision_notes#79860fb392
+col|demand_candidates.demand_id#836fd58d9f
+col|demand_candidates.final_decision#31894119d0
+col|demand_candidates.id#e55af8b0f0
+col|demand_candidates.legacy_placement#b51be08af7
+col|demand_candidates.notes#79860fb392
+col|demand_candidates.qualification_notes#79860fb392
+col|demand_candidates.qualification_status#0bc2f7acdc
+col|demand_candidates.qualified_at#03d9f475ce
+col|demand_candidates.qualified_by#f33d6490e5
+col|demand_candidates.requires_compensation#61cee0bf6e
+col|demand_candidates.stage#1ea65a3021
+col|demand_candidates.submitted_by#f33d6490e5
+col|demand_candidates.updated_at#672d3af26a
+col|demands.assigned_to#f33d6490e5
+col|demands.budget_max#761fc45a82
+col|demands.budget_min#761fc45a82
+col|demands.client_id#836fd58d9f
+col|demands.commercial_outcome#c5f8ed5b6c
+col|demands.created_at#672d3af26a
+col|demands.created_by#f33d6490e5
+col|demands.description#79860fb392
+col|demands.engagement#feb7f192a5
+col|demands.id#e55af8b0f0
+col|demands.is_rfo#b51be08af7
+col|demands.job_spec_name#79860fb392
+col|demands.job_spec_path#79860fb392
+col|demands.lifecycle#da1121047a
+col|demands.location#79860fb392
+col|demands.lost_reason#79860fb392
+col|demands.positions_count#4d70c991a4
+col|demands.priority#06fef08bc4
+col|demands.required_skills#a35d72fe78
+col|demands.rfo_deadline#03d9f475ce
+col|demands.start_date#b7332b3b5e
+col|demands.status#306b9c836f
+col|demands.title#8599de9dee
+col|demands.updated_at#672d3af26a
+col|generated_cvs.anonymized#61cee0bf6e
+col|generated_cvs.created_at#672d3af26a
+col|generated_cvs.cv_id#836fd58d9f
+col|generated_cvs.display_name#8599de9dee
+col|generated_cvs.format#8599de9dee
+col|generated_cvs.generated_by#f33d6490e5
+col|generated_cvs.id#e55af8b0f0
+col|generated_cvs.role_title#79860fb392
+col|generated_cvs.storage_path#8599de9dee
+col|job_applications.added_to_hub_at#03d9f475ce
+col|job_applications.added_to_hub_by#f33d6490e5
+col|job_applications.certifications#79860fb392
+col|job_applications.created_at#672d3af26a
+col|job_applications.cv_path#8599de9dee
+col|job_applications.education_level#8599de9dee
+col|job_applications.email#8599de9dee
+col|job_applications.full_name#8599de9dee
+col|job_applications.id#e55af8b0f0
+col|job_applications.job_id#836fd58d9f
+col|job_applications.linkedin_url#79860fb392
+col|job_applications.message#79860fb392
+col|job_applications.phone#8599de9dee
+col|job_applications.status#437c2a359a
+col|job_applications.talent_hub_cv_id#f33d6490e5
+col|job_applications.years_experience#8ee81f22a6
+col|job_openings.contract_type#79860fb392
+col|job_openings.created_at#672d3af26a
+col|job_openings.created_by#f33d6490e5
+col|job_openings.department#79860fb392
+col|job_openings.description#79860fb392
+col|job_openings.education_level#79860fb392
+col|job_openings.id#e55af8b0f0
+col|job_openings.languages#79860fb392
+col|job_openings.location#79860fb392
+col|job_openings.min_years_experience#5133ea82ff
+col|job_openings.requirements#79860fb392
+col|job_openings.responsibilities#79860fb392
+col|job_openings.salary_range#79860fb392
+col|job_openings.skills#eef63cc42c
+col|job_openings.status#b1eb50afe3
+col|job_openings.title#8599de9dee
+col|job_openings.updated_at#672d3af26a
+col|job_openings.work_mode#79860fb392
+col|notifications.created_at#672d3af26a
+col|notifications.demand_candidate_id#f33d6490e5
+col|notifications.demand_id#f33d6490e5
+col|notifications.id#e55af8b0f0
+col|notifications.link#79860fb392
+col|notifications.message#79860fb392
+col|notifications.read#b51be08af7
+col|notifications.title#8599de9dee
+col|notifications.type#f4b3a2d8df
+col|notifications.user_id#836fd58d9f
+col|profiles.avatar_url#79860fb392
+col|profiles.created_at#672d3af26a
+col|profiles.email#8599de9dee
+col|profiles.full_name#79860fb392
+col|profiles.id#836fd58d9f
+col|profiles.seniority#a297f35727
+col|profiles.updated_at#672d3af26a
+col|role_audit_log.action#8599de9dee
+col|role_audit_log.actor_id#f33d6490e5
+col|role_audit_log.created_at#672d3af26a
+col|role_audit_log.id#e55af8b0f0
+col|role_audit_log.role#e005e353d3
+col|role_audit_log.target_user_id#836fd58d9f
+col|talent_hub_cvs.availability#1f76577ee4
+col|talent_hub_cvs.created_at#672d3af26a
+col|talent_hub_cvs.created_by#f33d6490e5
+col|talent_hub_cvs.cv_url#79860fb392
+col|talent_hub_cvs.daily_rate#761fc45a82
+col|talent_hub_cvs.email#79860fb392
+col|talent_hub_cvs.engagement_preference#933878a879
+col|talent_hub_cvs.full_name#8599de9dee
+col|talent_hub_cvs.headline#79860fb392
+col|talent_hub_cvs.id#e55af8b0f0
+col|talent_hub_cvs.linkedin_url#79860fb392
+col|talent_hub_cvs.location#79860fb392
+col|talent_hub_cvs.phone#79860fb392
+col|talent_hub_cvs.preferred_contract_type#2631fee3d4
+col|talent_hub_cvs.remote_ok#bb523eabfe
+col|talent_hub_cvs.salary_expectation#761fc45a82
+col|talent_hub_cvs.seniority#50b8cfa541
+col|talent_hub_cvs.skills#a35d72fe78
+col|talent_hub_cvs.summary#79860fb392
+col|talent_hub_cvs.tags#a35d72fe78
+col|talent_hub_cvs.updated_at#672d3af26a
+col|talent_hub_cvs.years_experience#5133ea82ff
+col|user_roles.created_at#672d3af26a
+col|user_roles.id#e55af8b0f0
+col|user_roles.role#e005e353d3
+col|user_roles.user_id#836fd58d9f
+col|user_roles_backup_rbac.backed_up_at#672d3af26a
+col|user_roles_backup_rbac.created_at#baad7b5fd9
+col|user_roles_backup_rbac.id#836fd58d9f
+col|user_roles_backup_rbac.role#e005e353d3
+col|user_roles_backup_rbac.user_id#836fd58d9f
+con|active_resource_financials.active_resource_financials_cost_amount_check#89a71ccd56
+con|active_resource_financials.active_resource_financials_currency_check#b163e99e06
+con|active_resource_financials.active_resource_financials_pay_type_check#49e531b3e9
+con|active_resource_financials.active_resource_financials_pkey#e577117316
+con|active_resource_financials.active_resource_financials_resource_id_fkey#fd8298fa4f
+con|active_resource_financials.active_resource_financials_sell_amount_check#00d7880c82
+con|active_resources.active_resources_client_id_fkey#ead7cce76f
+con|active_resources.active_resources_dates#cf98ec79c6
+con|active_resources.active_resources_demand_candidate_id_fkey#7dd4a119b8
+con|active_resources.active_resources_demand_candidate_id_key#d5457900b2
+con|active_resources.active_resources_email_check#76d10d76f1
+con|active_resources.active_resources_full_name_check#4feedb2af1
+con|active_resources.active_resources_job_title_check#0496fc76b4
+con|active_resources.active_resources_notes_check#7eee1c5f10
+con|active_resources.active_resources_phone_check#b264d889d3
+con|active_resources.active_resources_pkey#4c6419b370
+con|activity_log.activity_log_check#9b058fc40a
+con|activity_log.activity_log_pkey#4c6419b370
+con|candidate_chat_messages.candidate_chat_messages_body_check#d2c2625fd1
+con|candidate_chat_messages.candidate_chat_messages_demand_candidate_id_fkey#a5cc533b87
+con|candidate_chat_messages.candidate_chat_messages_pkey#4c6419b370
+con|candidate_chat_messages.candidate_chat_messages_room_check#c15d343a3f
+con|candidate_chat_reads.candidate_chat_reads_demand_candidate_id_fkey#a5cc533b87
+con|candidate_chat_reads.candidate_chat_reads_pkey#7e78efb76d
+con|candidate_chat_reads.candidate_chat_reads_room_check#c15d343a3f
+con|candidate_dossiers.candidate_dossiers_communication_method_check#9f735033f4
+con|candidate_dossiers.candidate_dossiers_current_pay_check#e53bf2852a
+con|candidate_dossiers.candidate_dossiers_current_pay_type_check#50c6dfc999
+con|candidate_dossiers.candidate_dossiers_demand_candidate_id_fkey#a5cc533b87
+con|candidate_dossiers.candidate_dossiers_employment_status_check#f1a45634a8
+con|candidate_dossiers.candidate_dossiers_pkey#09749d37ec
+con|candidate_dossiers.candidate_dossiers_psychological_score_check#5567d540a1
+con|candidate_dossiers.candidate_dossiers_technical_score_check#ac2720e98e
+con|candidate_financials.candidate_financials_demand_candidate_id_fkey#a5cc533b87
+con|candidate_financials.candidate_financials_demand_candidate_id_key#d5457900b2
+con|candidate_financials.candidate_financials_pkey#4c6419b370
+con|candidate_interviews.candidate_interviews_demand_candidate_id_fkey#a5cc533b87
+con|candidate_interviews.candidate_interviews_location_check#a83800b724
+con|candidate_interviews.candidate_interviews_meeting_url_check#de9f785a96
+con|candidate_interviews.candidate_interviews_mode_check#70c3759be7
+con|candidate_interviews.candidate_interviews_notes_check#27ad74b9fd
+con|candidate_interviews.candidate_interviews_pkey#4c6419b370
+con|candidate_interviews.candidate_interviews_timezone_check#25882ec2de
+con|clients.clients_created_by_fkey#4b3f3d253b
+con|clients.clients_pkey#4c6419b370
+con|compensation_audit.compensation_audit_pkey#4c6419b370
+con|compensation_audit.compensation_audit_proposal_id_fkey#7e0bc3de5e
+con|compensation_proposals.approved_has_final#6a8d930914
+con|compensation_proposals.compensation_proposals_currency_allowed#17b7c2bbaa
+con|compensation_proposals.compensation_proposals_currency_check#c71659e51a
+con|compensation_proposals.compensation_proposals_demand_candidate_id_fkey#a5cc533b87
+con|compensation_proposals.compensation_proposals_demand_candidate_id_key#d5457900b2
+con|compensation_proposals.compensation_proposals_final_amount_check#826b3a7a29
+con|compensation_proposals.compensation_proposals_manager_amount_check#e1d4c8f60b
+con|compensation_proposals.compensation_proposals_pkey#4c6419b370
+con|compensation_proposals.compensation_proposals_proposed_amount_check#d26288170e
+con|demand_candidates.demand_candidates_cv_id_fkey#d31fcd3535
+con|demand_candidates.demand_candidates_demand_id_cv_id_key#428ed64a8a
+con|demand_candidates.demand_candidates_demand_id_fkey#0c9268fc09
+con|demand_candidates.demand_candidates_pkey#4c6419b370
+con|demand_candidates.demand_candidates_submitted_by_fkey#7835b71729
+con|demands.demands_assigned_to_fkey#9f8ec01729
+con|demands.demands_client_id_fkey#31b94b5a36
+con|demands.demands_created_by_fkey#4b3f3d253b
+con|demands.demands_pkey#4c6419b370
+con|generated_cvs.generated_cvs_cv_id_fkey#d31fcd3535
+con|generated_cvs.generated_cvs_format_check#15a619d412
+con|generated_cvs.generated_cvs_generated_by_fkey#209deb93ab
+con|generated_cvs.generated_cvs_pkey#4c6419b370
+con|job_applications.job_applications_certifications_check#35a038f481
+con|job_applications.job_applications_email_check#f23d749338
+con|job_applications.job_applications_full_name_check#d283feb15c
+con|job_applications.job_applications_job_id_fkey#a127445c40
+con|job_applications.job_applications_linkedin_url_check#f662f0ca07
+con|job_applications.job_applications_message_check#1edd5a3a8e
+con|job_applications.job_applications_phone_check#29fee7807b
+con|job_applications.job_applications_pkey#4c6419b370
+con|job_applications.job_applications_talent_hub_cv_id_fkey#412fa0ba65
+con|job_applications.job_applications_years_experience_check#3d3e4764f9
+con|job_openings.job_openings_pkey#4c6419b370
+con|job_openings.job_openings_status_check#a741f2f7b4
+con|notifications.notifications_pkey#4c6419b370
+con|profiles.profiles_id_fkey#0061c9fb3a
+con|profiles.profiles_pkey#4c6419b370
+con|role_audit_log.role_audit_log_pkey#4c6419b370
+con|talent_hub_cvs.talent_hub_cvs_created_by_fkey#4b3f3d253b
+con|talent_hub_cvs.talent_hub_cvs_pkey#4c6419b370
+con|user_roles.user_roles_pkey#4c6419b370
+con|user_roles.user_roles_user_id_fkey#85d8b2f5f0
+con|user_roles.user_roles_user_id_role_key#04c067b71c
+con|user_roles_backup_rbac.user_roles_backup_rbac_pkey#4c6419b370
+enum|app_role#3488f361e2
+enum|availability_status#a5670c8938
+enum|candidate_stage#601956a019
+enum|commercial_outcome#d25e246dde
+enum|compensation_status#c6c38954de
+enum|contract_type#7b18473a43
+enum|demand_lifecycle#19db28cd61
+enum|demand_status#0e1d05958a
+enum|engagement_type#9876761295
+enum|final_decision#c926858b22
+enum|notification_type#cab14f0556
+enum|qualification_status#2a072446d4
+enum|seniority_level#6b583c38d6
+enum|tjm_status#748440030c
+fgrant|audit_user_roles()|anon#68934a3e94
+fgrant|audit_user_roles()|authenticated#68934a3e94
+fgrant|audit_user_roles()|service_role#b326b5062b
+fgrant|auto_close_demand_on_hire()|anon#68934a3e94
+fgrant|auto_close_demand_on_hire()|authenticated#68934a3e94
+fgrant|auto_close_demand_on_hire()|service_role#b326b5062b
+fgrant|can_access_candidate_chat(_dc uuid, _room text)|anon#68934a3e94
+fgrant|can_access_candidate_chat(_dc uuid, _room text)|authenticated#b326b5062b
+fgrant|can_access_candidate_chat(_dc uuid, _room text)|service_role#b326b5062b
+fgrant|candidate_chat_topic_allowed(_topic text)|anon#68934a3e94
+fgrant|candidate_chat_topic_allowed(_topic text)|authenticated#b326b5062b
+fgrant|candidate_chat_topic_allowed(_topic text)|service_role#b326b5062b
+fgrant|candidate_chat_unread(_dc uuid)|anon#68934a3e94
+fgrant|candidate_chat_unread(_dc uuid)|authenticated#b326b5062b
+fgrant|candidate_chat_unread(_dc uuid)|service_role#b326b5062b
+fgrant|compensation_action(_demand_candidate_id uuid, _action text, _expected_version integer, _contract_type contract_type, _amount numeric, _currency text, _comment text)|anon#68934a3e94
+fgrant|compensation_action(_demand_candidate_id uuid, _action text, _expected_version integer, _contract_type contract_type, _amount numeric, _currency text, _comment text)|authenticated#b326b5062b
+fgrant|compensation_action(_demand_candidate_id uuid, _action text, _expected_version integer, _contract_type contract_type, _amount numeric, _currency text, _comment text)|service_role#b326b5062b
+fgrant|compensation_audit_immutable()|anon#68934a3e94
+fgrant|compensation_audit_immutable()|authenticated#68934a3e94
+fgrant|compensation_audit_immutable()|service_role#b326b5062b
+fgrant|compensation_frequency(_t contract_type)|anon#68934a3e94
+fgrant|compensation_frequency(_t contract_type)|authenticated#68934a3e94
+fgrant|compensation_frequency(_t contract_type)|service_role#b326b5062b
+fgrant|compensation_gate_error(_dc uuid)|anon#68934a3e94
+fgrant|compensation_gate_error(_dc uuid)|authenticated#68934a3e94
+fgrant|compensation_gate_error(_dc uuid)|service_role#b326b5062b
+fgrant|create_active_resource_on_placement()|anon#68934a3e94
+fgrant|create_active_resource_on_placement()|authenticated#68934a3e94
+fgrant|create_active_resource_on_placement()|service_role#b326b5062b
+fgrant|create_candidate_for_demand(_candidate jsonb, _demand_id uuid)|anon#68934a3e94
+fgrant|create_candidate_for_demand(_candidate jsonb, _demand_id uuid)|authenticated#b326b5062b
+fgrant|create_candidate_for_demand(_candidate jsonb, _demand_id uuid)|service_role#b326b5062b
+fgrant|enforce_candidate_progression()|anon#68934a3e94
+fgrant|enforce_candidate_progression()|authenticated#68934a3e94
+fgrant|enforce_candidate_progression()|service_role#b326b5062b
+fgrant|enforce_pipeline_decisions()|anon#68934a3e94
+fgrant|enforce_pipeline_decisions()|authenticated#68934a3e94
+fgrant|enforce_pipeline_decisions()|service_role#b326b5062b
+fgrant|enforce_tjm_approval()|anon#68934a3e94
+fgrant|enforce_tjm_approval()|authenticated#68934a3e94
+fgrant|enforce_tjm_approval()|service_role#b326b5062b
+fgrant|handle_new_user()|anon#68934a3e94
+fgrant|handle_new_user()|authenticated#68934a3e94
+fgrant|handle_new_user()|service_role#b326b5062b
+fgrant|has_any_role(_user_id uuid, _roles app_role[])|anon#68934a3e94
+fgrant|has_any_role(_user_id uuid, _roles app_role[])|authenticated#b326b5062b
+fgrant|has_any_role(_user_id uuid, _roles app_role[])|service_role#b326b5062b
+fgrant|has_role(_user_id uuid, _role app_role)|anon#68934a3e94
+fgrant|has_role(_user_id uuid, _role app_role)|authenticated#b326b5062b
+fgrant|has_role(_user_id uuid, _role app_role)|service_role#b326b5062b
+fgrant|list_team_members()|anon#68934a3e94
+fgrant|list_team_members()|authenticated#b326b5062b
+fgrant|list_team_members()|service_role#b326b5062b
+fgrant|log_demand_status_change()|anon#68934a3e94
+fgrant|log_demand_status_change()|authenticated#68934a3e94
+fgrant|log_demand_status_change()|service_role#b326b5062b
+fgrant|log_pipeline_added()|anon#68934a3e94
+fgrant|log_pipeline_added()|authenticated#68934a3e94
+fgrant|log_pipeline_added()|service_role#b326b5062b
+fgrant|log_pipeline_stage_change()|anon#68934a3e94
+fgrant|log_pipeline_stage_change()|authenticated#68934a3e94
+fgrant|log_pipeline_stage_change()|service_role#b326b5062b
+fgrant|mark_candidate_chat_read(_dc uuid, _room text, _through timestamp with time zone)|anon#68934a3e94
+fgrant|mark_candidate_chat_read(_dc uuid, _room text, _through timestamp with time zone)|authenticated#b326b5062b
+fgrant|mark_candidate_chat_read(_dc uuid, _room text, _through timestamp with time zone)|service_role#b326b5062b
+fgrant|normalize_job_application_email()|anon#68934a3e94
+fgrant|normalize_job_application_email()|authenticated#68934a3e94
+fgrant|normalize_job_application_email()|service_role#b326b5062b
+fgrant|notify_demand_assigned()|anon#68934a3e94
+fgrant|notify_demand_assigned()|authenticated#68934a3e94
+fgrant|notify_demand_assigned()|service_role#b326b5062b
+fgrant|notify_pipeline_changed()|anon#68934a3e94
+fgrant|notify_pipeline_changed()|authenticated#68934a3e94
+fgrant|notify_pipeline_changed()|service_role#b326b5062b
+fgrant|prepare_candidate_chat_message()|anon#68934a3e94
+fgrant|prepare_candidate_chat_message()|authenticated#68934a3e94
+fgrant|prepare_candidate_chat_message()|service_role#b326b5062b
+fgrant|prevent_last_admin_removal()|anon#68934a3e94
+fgrant|prevent_last_admin_removal()|authenticated#68934a3e94
+fgrant|prevent_last_admin_removal()|service_role#b326b5062b
+fgrant|prevent_self_role_change()|anon#68934a3e94
+fgrant|prevent_self_role_change()|authenticated#68934a3e94
+fgrant|prevent_self_role_change()|service_role#b326b5062b
+fgrant|promote_job_application_to_hub(_application_id uuid, _cv_url text)|anon#68934a3e94
+fgrant|promote_job_application_to_hub(_application_id uuid, _cv_url text)|authenticated#b326b5062b
+fgrant|promote_job_application_to_hub(_application_id uuid, _cv_url text)|service_role#b326b5062b
+fgrant|protect_decision_audit()|anon#68934a3e94
+fgrant|protect_decision_audit()|authenticated#68934a3e94
+fgrant|protect_decision_audit()|service_role#b326b5062b
+fgrant|protect_requires_compensation()|anon#68934a3e94
+fgrant|protect_requires_compensation()|authenticated#68934a3e94
+fgrant|protect_requires_compensation()|service_role#b326b5062b
+fgrant|ring_candidate_chat()|anon#68934a3e94
+fgrant|ring_candidate_chat()|authenticated#68934a3e94
+fgrant|ring_candidate_chat()|service_role#b326b5062b
+fgrant|update_updated_at_column()|anon#68934a3e94
+fgrant|update_updated_at_column()|authenticated#68934a3e94
+fgrant|update_updated_at_column()|service_role#b326b5062b
+fgrant|validate_candidate_interview_timezone()|anon#68934a3e94
+fgrant|validate_candidate_interview_timezone()|authenticated#68934a3e94
+fgrant|validate_candidate_interview_timezone()|service_role#b326b5062b
+fgrant|validate_demand_outcome()|anon#68934a3e94
+fgrant|validate_demand_outcome()|authenticated#68934a3e94
+fgrant|validate_demand_outcome()|service_role#b326b5062b
+fn|audit_user_roles()#6775801182
+fn|auto_close_demand_on_hire()#95a4fc8033
+fn|can_access_candidate_chat(_dc uuid, _room text)#f1ab1bb5a8
+fn|candidate_chat_topic_allowed(_topic text)#5717de2d8f
+fn|candidate_chat_unread(_dc uuid)#e022131bb3
+fn|compensation_action(_demand_candidate_id uuid, _action text, _expected_version integer, _contract_type contract_type, _amount numeric, _currency text, _comment text)#43b9be2cd8
+fn|compensation_audit_immutable()#fc83f6b347
+fn|compensation_frequency(_t contract_type)#b61dd4c533
+fn|compensation_gate_error(_dc uuid)#d2c66bb09c
+fn|create_active_resource_on_placement()#e16f94d0aa
+fn|create_candidate_for_demand(_candidate jsonb, _demand_id uuid)#d17f80a0c0
+fn|enforce_candidate_progression()#2feb9f8ad1
+fn|enforce_pipeline_decisions()#9a03753fbf
+fn|enforce_tjm_approval()#859b0e4952
+fn|handle_new_user()#fb8f0e6864
+fn|has_any_role(_user_id uuid, _roles app_role[])#0debfcad75
+fn|has_role(_user_id uuid, _role app_role)#e286681ad9
+fn|list_team_members()#0f21c747c3
+fn|log_demand_status_change()#a5fc26732f
+fn|log_pipeline_added()#2873fb07ee
+fn|log_pipeline_stage_change()#1fcc675a32
+fn|mark_candidate_chat_read(_dc uuid, _room text, _through timestamp with time zone)#13277218f3
+fn|normalize_job_application_email()#dd4dfa3d54
+fn|notify_demand_assigned()#3eb2c04e36
+fn|notify_pipeline_changed()#a5bec38b1c
+fn|prepare_candidate_chat_message()#868798232a
+fn|prevent_last_admin_removal()#da62eb5cc3
+fn|prevent_self_role_change()#a51fe73857
+fn|promote_job_application_to_hub(_application_id uuid, _cv_url text)#88ee0f2dd5
+fn|protect_decision_audit()#fc4b5138f2
+fn|protect_requires_compensation()#163101abbe
+fn|ring_candidate_chat()#c1fec1ba7a
+fn|update_updated_at_column()#645b987fe9
+fn|validate_candidate_interview_timezone()#79f82c2ac9
+fn|validate_demand_outcome()#25ce9a51c3
+idx|active_resource_financials_pkey#acf660c220
+idx|active_resources_client_idx#a4bc03426b
+idx|active_resources_demand_candidate_id_key#9d63dc400b
+idx|active_resources_pkey#980a910de5
+idx|active_resources_start_idx#2fc86f7737
+idx|activity_log_cv_idx#aa3a56c4fa
+idx|activity_log_dc_idx#a2d68180ec
+idx|activity_log_demand_idx#9ad1eb3cdd
+idx|activity_log_pkey#bb29d47afb
+idx|candidate_chat_messages_pkey#28d291f75f
+idx|candidate_chat_messages_room_time#33172a808e
+idx|candidate_chat_messages_sender#d7e9517c2c
+idx|candidate_chat_reads_candidate#eaea075c5f
+idx|candidate_chat_reads_pkey#69a669cd2e
+idx|candidate_dossiers_pkey#9e82e6c1eb
+idx|candidate_financials_demand_candidate_id_key#caaad289e7
+idx|candidate_financials_pkey#5a7ff48a22
+idx|candidate_interviews_candidate_time_idx#bd922beeb4
+idx|candidate_interviews_pkey#b3e4aebf7d
+idx|candidate_interviews_starts_at_idx#715a90f5b6
+idx|clients_pkey#cfa88614f8
+idx|compensation_audit_pkey#a5c15a092f
+idx|compensation_audit_proposal_idx#e661a26d70
+idx|compensation_proposals_demand_candidate_id_key#020bd88cd4
+idx|compensation_proposals_pkey#56916dfeb1
+idx|compensation_proposals_status_idx#3f207b2101
+idx|demand_candidates_demand_id_cv_id_key#75d789f47f
+idx|demand_candidates_pkey#81021cdb11
+idx|demands_pkey#7860ac5a8f
+idx|generated_cvs_pkey#864ad1b905
+idx|idx_cvs_name#2ae460d61c
+idx|idx_cvs_skills#0911e4d328
+idx|idx_cvs_tags#11cd3d7e12
+idx|idx_demands_assigned#0bdc4efd24
+idx|idx_demands_status#a49b644985
+idx|idx_generated_cvs_cv_id#992de98539
+idx|idx_notifications_user_created#529b5bcdca
+idx|idx_notifications_user_unread#9153c146ea
+idx|job_applications_job_idx#dd6d22e2e4
+idx|job_applications_one_email_per_job_idx#f45750fccf
+idx|job_applications_pkey#54791c2e2f
+idx|job_applications_talent_hub_cv_id_idx#a483cd1ce8
+idx|job_openings_pkey#97da1fec54
+idx|notifications_pkey#3435fbb51a
+idx|profiles_pkey#b7142bbffc
+idx|role_audit_log_pkey#2f95e51156
+idx|talent_hub_cvs_pkey#d86801a529
+idx|user_roles_backup_rbac_pkey#841dfd950f
+idx|user_roles_pkey#ccb7e044b0
+idx|user_roles_user_id_role_key#8063253ac2
+pol|public.active_resource_financials.Resource financials delete ops ceo#4dd85a65bb
+pol|public.active_resource_financials.Resource financials insert ops ceo#9a65282587
+pol|public.active_resource_financials.Resource financials update ops ceo#3ac695a88a
+pol|public.active_resource_financials.Resource financials view ops ceo#453b70d05d
+pol|public.active_resources.Active resources delete business roles#294c6c5cc0
+pol|public.active_resources.Active resources insert business roles#7de6478d1f
+pol|public.active_resources.Active resources update business roles#266ac4f16d
+pol|public.active_resources.Active resources view business roles#917e8fbcfa
+pol|public.activity_log.Activity: author or operations delete#3b892b132d
+pol|public.activity_log.Activity: author or operations update#7985644496
+pol|public.activity_log.Activity: business read#7f6e2a30c4
+pol|public.activity_log.Activity: insert as self#842fa1f3b8
+pol|public.candidate_chat_messages.Chat participants read#6aa7970b49
+pol|public.candidate_chat_messages.Chat participants send as themselves#2ada77edc1
+pol|public.candidate_chat_reads.Own chat receipts#df558254bf
+pol|public.candidate_dossiers.Dossier create Sourcer HRBP#68cefc6e1b
+pol|public.candidate_dossiers.Dossier delete Sourcer HRBP#9390956cd0
+pol|public.candidate_dossiers.Dossier edit Sourcer HRBP#e26e6e1a80
+pol|public.candidate_dossiers.Dossier read visible candidature#9fe05d5f5b
+pol|public.candidate_financials.Financials: operations delete#d3cd5c14f2
+pol|public.candidate_financials.Financials: operations insert#8c80dd2813
+pol|public.candidate_financials.Financials: operations update#3d20b83839
+pol|public.candidate_financials.Financials: read#b4096d69d7
+pol|public.candidate_interviews.Interviews delete assigned Sourcer HRBP#2e24a1e187
+pol|public.candidate_interviews.Interviews edit assigned Sourcer HRBP#ce89542554
+pol|public.candidate_interviews.Interviews schedule assigned Sourcer HRBP#6f95417a96
+pol|public.candidate_interviews.Interviews view assigned Sourcer HRBP Operations#f4459f18e2
+pol|public.clients.Clients: business read#bda7027a72
+pol|public.clients.Clients: manager delete#01316f4d0a
+pol|public.clients.Clients: manager insert#ec8499e470
+pol|public.clients.Clients: manager update#4fd1baf549
+pol|public.compensation_audit.Compensation audit: read#bdc8d5a809
+pol|public.compensation_proposals.Compensation: read#2941f114ff
+pol|public.demand_candidates.Pipeline: insert#328fe3b904
+pol|public.demand_candidates.Pipeline: operations delete#d3cd5c14f2
+pol|public.demand_candidates.Pipeline: read#0903542a1d
+pol|public.demand_candidates.Pipeline: update#e3e2d96580
+pol|public.demands.Demands: manager delete#01316f4d0a
+pol|public.demands.Demands: manager insert#ec8499e470
+pol|public.demands.Demands: manager update#4fd1baf549
+pol|public.demands.Demands: read#570e3252ae
+pol|public.generated_cvs.Generated CVs: delete#63e00c2596
+pol|public.generated_cvs.Generated CVs: insert#81adff1c75
+pol|public.generated_cvs.Generated CVs: read#bda7027a72
+pol|public.job_applications.Anyone applies to open job#7537091f7d
+pol|public.job_applications.Sourcing deletes applications#8d62eb09fe
+pol|public.job_applications.Sourcing updates applications#082c6c4c82
+pol|public.job_applications.Staff read applications#bda7027a72
+pol|public.job_openings.Public reads open jobs#d6a53171db
+pol|public.job_openings.Sourcing creates jobs#dd74109c4e
+pol|public.job_openings.Sourcing deletes jobs#8d62eb09fe
+pol|public.job_openings.Sourcing updates jobs#082c6c4c82
+pol|public.job_openings.Staff read all jobs#bda7027a72
+pol|public.notifications.Users delete own notifications#ba0212bce7
+pol|public.notifications.Users update own notifications#279b0918b2
+pol|public.notifications.Users view own notifications#23ec699633
+pol|public.profiles.Profiles: insert own#e878f8b7e3
+pol|public.profiles.Profiles: self or privileged read#b5a01998d4
+pol|public.profiles.Profiles: update own#c8e9a580e4
+pol|public.role_audit_log.Role audit: admins read#91bf27b460
+pol|public.talent_hub_cvs.Talent Hub: insert#81adff1c75
+pol|public.talent_hub_cvs.Talent Hub: operations delete#d3cd5c14f2
+pol|public.talent_hub_cvs.Talent Hub: read#bda7027a72
+pol|public.talent_hub_cvs.Talent Hub: update#f012c85899
+pol|public.user_roles.Admins delete roles#9249529842
+pol|public.user_roles.Admins insert roles#61c94f2f07
+pol|public.user_roles.Admins view all roles#91bf27b460
+pol|public.user_roles.Users see own roles#23ec699633
+pol|realtime.messages.Private candidate chat signals#e0d07820cf
+pol|realtime.messages.Realtime: own notifications channel#d27862f813
+pol|storage.objects.Applicants upload CV#bf9a55faff
+pol|storage.objects.CVs: business read#68f4543c9f
+pol|storage.objects.CVs: delete#0fbec6de45
+pol|storage.objects.CVs: update#6ff3a60163
+pol|storage.objects.CVs: upload#640e433383
+pol|storage.objects.Demand specs: managers delete#d82b0aa032
+pol|storage.objects.Demand specs: managers replace#01c0ea10e0
+pol|storage.objects.Demand specs: managers upload#038f0e220b
+pol|storage.objects.Demand specs: read visible demand#8d381d4094
+pol|storage.objects.Sourcing deletes applicant CVs#8c77685c49
+pol|storage.objects.Staff read applicant CVs#99b231de70
+pol|storage.objects.Test PDFs delete#174e5c5b16
+pol|storage.objects.Test PDFs read#475f9cb1a4
+pol|storage.objects.Test PDFs upload#dfc7ae3333
+pub|supabase_realtime|public.notifications#d41d8cd98f
+rls|active_resource_financials#215c2d45b4
+rls|active_resources#215c2d45b4
+rls|activity_log#215c2d45b4
+rls|candidate_chat_messages#215c2d45b4
+rls|candidate_chat_reads#215c2d45b4
+rls|candidate_dossiers#215c2d45b4
+rls|candidate_financials#215c2d45b4
+rls|candidate_interviews#215c2d45b4
+rls|clients#215c2d45b4
+rls|compensation_audit#215c2d45b4
+rls|compensation_proposals#215c2d45b4
+rls|demand_candidates#215c2d45b4
+rls|demands#215c2d45b4
+rls|generated_cvs#215c2d45b4
+rls|job_applications#215c2d45b4
+rls|job_openings#215c2d45b4
+rls|notifications#215c2d45b4
+rls|profiles#215c2d45b4
+rls|role_audit_log#215c2d45b4
+rls|talent_hub_cvs#215c2d45b4
+rls|user_roles#215c2d45b4
+rls|user_roles_backup_rbac#215c2d45b4
+schema|public|anon#43088d5cac
+schema|public|authenticated#43088d5cac
+schema|public|service_role#43088d5cac
+sgrant|compensation_audit_id_seq|anon#1a24fc2eb8
+sgrant|compensation_audit_id_seq|authenticated#1a24fc2eb8
+sgrant|compensation_audit_id_seq|service_role#1a24fc2eb8
+tgrant|active_resource_financials|anon#b4008b34b7
+tgrant|active_resource_financials|authenticated#b4008b34b7
+tgrant|active_resource_financials|service_role#b4008b34b7
+tgrant|active_resources|anon#b4008b34b7
+tgrant|active_resources|authenticated#b4008b34b7
+tgrant|active_resources|service_role#b4008b34b7
+tgrant|activity_log|anon#d41d8cd98f
+tgrant|activity_log|authenticated#b4008b34b7
+tgrant|activity_log|service_role#b4008b34b7
+tgrant|candidate_chat_messages|anon#d41d8cd98f
+tgrant|candidate_chat_messages|authenticated#baef8b947d
+tgrant|candidate_chat_messages|service_role#b4008b34b7
+tgrant|candidate_chat_reads|anon#d41d8cd98f
+tgrant|candidate_chat_reads|authenticated#63225f19fc
+tgrant|candidate_chat_reads|service_role#b4008b34b7
+tgrant|candidate_dossiers|anon#b4008b34b7
+tgrant|candidate_dossiers|authenticated#b4008b34b7
+tgrant|candidate_dossiers|service_role#b4008b34b7
+tgrant|candidate_financials|anon#d41d8cd98f
+tgrant|candidate_financials|authenticated#b4008b34b7
+tgrant|candidate_financials|service_role#b4008b34b7
+tgrant|candidate_interviews|anon#b4008b34b7
+tgrant|candidate_interviews|authenticated#b4008b34b7
+tgrant|candidate_interviews|service_role#b4008b34b7
+tgrant|clients|anon#d41d8cd98f
+tgrant|clients|authenticated#b4008b34b7
+tgrant|clients|service_role#b4008b34b7
+tgrant|compensation_audit|anon#b4008b34b7
+tgrant|compensation_audit|authenticated#b4008b34b7
+tgrant|compensation_audit|service_role#b4008b34b7
+tgrant|compensation_proposals|anon#b4008b34b7
+tgrant|compensation_proposals|authenticated#b4008b34b7
+tgrant|compensation_proposals|service_role#b4008b34b7
+tgrant|demand_candidates|anon#d41d8cd98f
+tgrant|demand_candidates|authenticated#b4008b34b7
+tgrant|demand_candidates|service_role#b4008b34b7
+tgrant|demands|anon#d41d8cd98f
+tgrant|demands|authenticated#b4008b34b7
+tgrant|demands|service_role#b4008b34b7
+tgrant|generated_cvs|anon#d41d8cd98f
+tgrant|generated_cvs|authenticated#b4008b34b7
+tgrant|generated_cvs|service_role#b4008b34b7
+tgrant|job_applications|anon#b4008b34b7
+tgrant|job_applications|authenticated#b4008b34b7
+tgrant|job_applications|service_role#b4008b34b7
+tgrant|job_openings|anon#b4008b34b7
+tgrant|job_openings|authenticated#b4008b34b7
+tgrant|job_openings|service_role#b4008b34b7
+tgrant|notifications|anon#d41d8cd98f
+tgrant|notifications|authenticated#b4008b34b7
+tgrant|notifications|service_role#b4008b34b7
+tgrant|profiles|anon#d41d8cd98f
+tgrant|profiles|authenticated#b4008b34b7
+tgrant|profiles|service_role#b4008b34b7
+tgrant|role_audit_log|anon#d41d8cd98f
+tgrant|role_audit_log|authenticated#b4008b34b7
+tgrant|role_audit_log|service_role#b4008b34b7
+tgrant|talent_hub_cvs|anon#d41d8cd98f
+tgrant|talent_hub_cvs|authenticated#b4008b34b7
+tgrant|talent_hub_cvs|service_role#b4008b34b7
+tgrant|user_roles_backup_rbac|anon#d41d8cd98f
+tgrant|user_roles_backup_rbac|authenticated#b4008b34b7
+tgrant|user_roles_backup_rbac|service_role#b4008b34b7
+tgrant|user_roles|anon#d41d8cd98f
+tgrant|user_roles|authenticated#b4008b34b7
+tgrant|user_roles|service_role#b4008b34b7
+trg|auth.users.on_auth_user_created#786e53a330
+trg|public.active_resource_financials.active_resource_financials_updated_at#34bc72e734
+trg|public.active_resources.active_resources_updated_at#f7c3292158
+trg|public.activity_log.trg_activity_log_updated#09b4e34740
+trg|public.activity_log.trg_protect_decision_audit#76005f3874
+trg|public.candidate_chat_messages.prepare_candidate_chat_message#7e3eb7c21e
+trg|public.candidate_chat_messages.ring_candidate_chat#2fe04d460d
+trg|public.candidate_dossiers.dossier_updated#df5e50e81c
+trg|public.candidate_financials.trg_enforce_tjm_approval#f52cee462f
+trg|public.candidate_financials.trg_fin_updated#9d13d1b54b
+trg|public.candidate_interviews.candidate_interviews_updated_at#e7eda88e9b
+trg|public.candidate_interviews.candidate_interviews_valid_timezone#66d6c118b9
+trg|public.clients.trg_clients_updated#0ee3159086
+trg|public.compensation_audit.trg_compensation_audit_immutable#4416a4588f
+trg|public.demand_candidates.demand_candidates_active_resource#f05f13f30d
+trg|public.demand_candidates.enforce_candidate_progression#01865dbe1c
+trg|public.demand_candidates.trg_auto_close_demand_on_hire#df78be3999
+trg|public.demand_candidates.trg_enforce_pipeline_decisions#4cd3ebe598
+trg|public.demand_candidates.trg_log_pipeline_added#2938d06c79
+trg|public.demand_candidates.trg_log_pipeline_stage_change#eae8c9e5cf
+trg|public.demand_candidates.trg_notify_pipeline_changed#ed3f0754c2
+trg|public.demand_candidates.trg_pipeline_updated#0b50ddd331
+trg|public.demand_candidates.trg_protect_requires_compensation#8cbfa5c8bf
+trg|public.demands.trg_demands_updated#984e41b5d8
+trg|public.demands.trg_log_demand_status_change#ea7e46b273
+trg|public.demands.trg_notify_demand_assigned#432dc43f97
+trg|public.demands.trg_validate_demand_outcome#21b3bc04f2
+trg|public.job_applications.normalize_job_application_email#8f0301cc42
+trg|public.job_openings.job_openings_updated_at#e6189f8352
+trg|public.profiles.trg_profiles_updated#9336029cfc
+trg|public.talent_hub_cvs.trg_cvs_updated#04e32c0740
+trg|public.user_roles.trg_audit_user_roles#167d83fd23
+trg|public.user_roles.trg_prevent_last_admin#d019ab8136
+trg|public.user_roles.trg_prevent_self_role_change#8f4fec0b37

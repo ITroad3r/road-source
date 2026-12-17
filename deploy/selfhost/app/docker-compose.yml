@@ -1,0 +1,30 @@
+# RoadSource app container. Started by bin/start.sh, which supplies the variables below.
+name: roadsource-app
+
+services:
+  app:
+    container_name: roadsource-app
+    image: roadsource-app:${APP_IMAGE_TAG:?set by the scripts}
+    restart: unless-stopped
+    init: true
+    # Server-only settings and secrets (mode 600 on the host). Never baked into the image.
+    env_file:
+      - ${APP_ENV_FILE:?set by the scripts}
+    # Loopback only: the existing Nginx on the host terminates HTTPS and proxies here.
+    ports:
+      - "127.0.0.1:${APP_HOST_PORT:-3000}:3000"
+    networks:
+      - backend
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  # Private network of the backend stack; the app reaches the API gateway at http://kong:8000.
+  backend:
+    name: roadsource_backend
+    external: true

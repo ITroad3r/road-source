@@ -1,0 +1,56 @@
+# RoadSource backend API: https://__API_DOMAIN__  ->  API gateway on 127.0.0.1:__API_HOST_PORT__
+# Only the four API paths the browser needs are forwarded. Everything else, including the
+# database dashboard served by the gateway at "/", answers 404 from the internet.
+# Dashboard access for administrators: ssh -L 8000:127.0.0.1:__API_HOST_PORT__ <server>, then
+# http://localhost:8000 with DASHBOARD_USERNAME / DASHBOARD_PASSWORD from backend/.env.
+map $http_upgrade $roadsource_connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name __API_DOMAIN__;
+    location /.well-known/acme-challenge/ { root /var/www/html; }
+    location / { return 301 https://$host$request_uri; }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;                         # Nginx older than 1.25.1: remove this line and use "listen 443 ssl http2;"
+    server_name __API_DOMAIN__;
+
+    ssl_certificate     __TLS_CERT_DIR_API__/fullchain.pem;
+    ssl_certificate_key __TLS_CERT_DIR_API__/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+
+    location ^~ /auth/v1/ { proxy_pass http://127.0.0.1:__API_HOST_PORT__; }
+    location ^~ /rest/v1/ { proxy_pass http://127.0.0.1:__API_HOST_PORT__; }
+
+    # File uploads and downloads (CVs, test PDFs, job specifications). Bucket limits are 10 MB.
+    location ^~ /storage/v1/ {
+        client_max_body_size 50m;
+        proxy_request_buffering off;
+        proxy_pass http://127.0.0.1:__API_HOST_PORT__;
+    }
+
+    # Live updates (candidate chat) use WebSockets.
+    location ^~ /realtime/v1/ {
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $roadsource_connection_upgrade;
+        proxy_read_timeout 3600s;
+        proxy_pass http://127.0.0.1:__API_HOST_PORT__;
+    }
+
+    location / { return 404; }
+}

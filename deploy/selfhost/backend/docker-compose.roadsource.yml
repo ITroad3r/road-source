@@ -1,0 +1,17 @@
+# RoadSource adjustments layered on the unmodified upstream docker-compose.yml.
+# Requires Docker Compose 2.24.6 or newer (for the !override tag).
+#
+# - Nothing listens on a public interface: the API gateway is published on loopback through
+#   API_GW_HTTP_PORT=127.0.0.1:<port> in .env, and the database pooler ports are rebound here.
+# - The stack network gets a fixed name so the RoadSource app container can join it and reach
+#   the gateway privately at http://kong:8000.
+
+services:
+  supavisor:
+    ports: !override
+      - "127.0.0.1:${POOLER_HOST_PORT_SESSION:-5432}:5432"
+      - "127.0.0.1:${POOLER_HOST_PORT_TRANSACTION:-6543}:6543"
+
+networks:
+  default:
+    name: roadsource_backend

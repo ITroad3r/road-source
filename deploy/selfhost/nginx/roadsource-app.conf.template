@@ -1,0 +1,40 @@
+# RoadSource app: https://__APP_DOMAIN__  ->  app container on 127.0.0.1:__APP_HOST_PORT__
+# Generated example for an existing Nginx. Review, copy to /etc/nginx/sites-available/, enable,
+# then: nginx -t && systemctl reload nginx
+server {
+    listen 80;
+    listen [::]:80;
+    server_name __APP_DOMAIN__;
+    location /.well-known/acme-challenge/ { root /var/www/html; }
+    location / { return 301 https://$host$request_uri; }
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;                         # Nginx older than 1.25.1: remove this line and use "listen 443 ssl http2;"
+    server_name __APP_DOMAIN__;
+
+    ssl_certificate     __TLS_CERT_DIR_APP__/fullchain.pem;
+    ssl_certificate_key __TLS_CERT_DIR_APP__/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    # CV and job-specification PDFs are sent through the app for the AI features.
+    client_max_body_size 30m;
+
+    location / {
+        proxy_pass http://127.0.0.1:__APP_HOST_PORT__;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # AI requests (Align CV) can take a few minutes.
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+    }
+}

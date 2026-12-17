@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { resolveAiProvider } from "@/lib/ai-provider";
+import { extractDocumentJsonWithOpenAi } from "@/lib/ai-provider.server";
 
 // Parses a CV file (PDF / DOC / DOCX / image) using Lovable AI multimodal models
 // and returns structured candidate fields. The browser uploads to Supabase
@@ -49,8 +51,9 @@ export const parseCvFile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(InputSchema)
   .handler(async ({ data, context }) => {
+    const provider = resolveAiProvider(process.env);
     const apiKey = process.env.LOVABLE_API_KEY;
-    if (!apiKey) throw new Error("AI gateway not configured");
+    if (!provider) throw new Error("AI gateway not configured");
 
     // Get signed URL for the uploaded CV (60s)
     const { data: signed, error: signErr } = await context.supabase.storage
@@ -71,39 +74,51 @@ export const parseCvFile = createServerFn({ method: "POST" })
     }
     base64 = btoa(base64);
 
-    const body = {
-      model: "google/gemini-2.5-flash",
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        {
-          role: "user",
-          content: [
-            { type: "text", text: "Extract candidate fields from this CV. Return only JSON." },
-            { type: "image_url", image_url: { url: `data:${mime};base64,${base64}` } },
-          ],
+    let content: string;
+    if (provider === "openai") {
+      // Self-hosted deployments: the server's own OpenAI key instead of the Lovable AI gateway.
+      content = await extractDocumentJsonWithOpenAi({
+        instructions: SYSTEM_PROMPT,
+        prompt: "Extract candidate fields from this CV. Return only JSON.",
+        mime,
+        base64,
+        filename: data.storage_path.split("/").pop() || "cv.pdf",
+      });
+    } else {
+      const body = {
+        model: "google/gemini-2.5-flash",
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          {
+            role: "user",
+            content: [
+              { type: "text", text: "Extract candidate fields from this CV. Return only JSON." },
+              { type: "image_url", image_url: { url: `data:${mime};base64,${base64}` } },
+            ],
+          },
+        ],
+        response_format: { type: "json_object" },
+      };
+
+      const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
         },
-      ],
-      response_format: { type: "json_object" },
-    };
+        body: JSON.stringify(body),
+      });
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify(body),
-    });
+      if (res.status === 429) throw new Error("Rate limit reached. Please try again in a moment.");
+      if (res.status === 402) throw new Error("AI credits exhausted. Please top up Lovable AI.");
+      if (!res.ok) {
+        const text = await res.text().catch(() => "");
+        throw new Error(`AI gateway error (${res.status}): ${text.slice(0, 200)}`);
+      }
 
-    if (res.status === 429) throw new Error("Rate limit reached. Please try again in a moment.");
-    if (res.status === 402) throw new Error("AI credits exhausted. Please top up Lovable AI.");
-    if (!res.ok) {
-      const text = await res.text().catch(() => "");
-      throw new Error(`AI gateway error (${res.status}): ${text.slice(0, 200)}`);
+      const payload = await res.json();
+      content = payload?.choices?.[0]?.message?.content ?? "{}";
     }
-
-    const payload = await res.json();
-    const content: string = payload?.choices?.[0]?.message?.content ?? "{}";
 
     let parsedJson: unknown;
     try {

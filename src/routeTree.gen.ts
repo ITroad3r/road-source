@@ -36,6 +36,7 @@ import { Route as AuthenticatedDemandsNewRouteImport } from './routes/_authentic
 import { Route as AuthenticatedTalentHubIndexRouteImport } from './routes/_authenticated/talent-hub.index'
 import { Route as AuthenticatedTalentHubCvIdRouteImport } from './routes/_authenticated/talent-hub.$cvId'
 import { Route as AuthenticatedTalentHubNewRouteImport } from './routes/_authenticated/talent-hub.new'
+import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as AuthenticatedDemandsDemandIdEditRouteImport } from './routes/_authenticated/demands.$demandId.edit'
 import { Route as AuthenticatedTalentHubGenerateCvIdRouteImport } from './routes/_authenticated/talent-hub.generate.$cvId'
 
@@ -184,6 +185,11 @@ const AuthenticatedTalentHubNewRoute =
     path: '/new',
     getParentRoute: () => AuthenticatedTalentHubRoute,
   } as any)
+const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
+  id: '/api/public/health',
+  path: '/api/public/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedDemandsDemandIdEditRoute =
   AuthenticatedDemandsDemandIdEditRouteImport.update({
     id: '/edit',
@@ -221,6 +227,7 @@ export interface FileRoutesByFullPath {
   '/demands/new': typeof AuthenticatedDemandsNewRoute
   '/talent-hub/$cvId': typeof AuthenticatedTalentHubCvIdRoute
   '/talent-hub/new': typeof AuthenticatedTalentHubNewRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
   '/clients/': typeof AuthenticatedClientsIndexRoute
   '/demands/': typeof AuthenticatedDemandsIndexRoute
   '/talent-hub/': typeof AuthenticatedTalentHubIndexRoute
@@ -249,6 +256,7 @@ export interface FileRoutesByTo {
   '/demands/new': typeof AuthenticatedDemandsNewRoute
   '/talent-hub/$cvId': typeof AuthenticatedTalentHubCvIdRoute
   '/talent-hub/new': typeof AuthenticatedTalentHubNewRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
   '/clients': typeof AuthenticatedClientsIndexRoute
   '/demands': typeof AuthenticatedDemandsIndexRoute
   '/talent-hub': typeof AuthenticatedTalentHubIndexRoute
@@ -281,6 +289,7 @@ export interface FileRoutesById {
   '/_authenticated/demands/new': typeof AuthenticatedDemandsNewRoute
   '/_authenticated/talent-hub/$cvId': typeof AuthenticatedTalentHubCvIdRoute
   '/_authenticated/talent-hub/new': typeof AuthenticatedTalentHubNewRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
   '/_authenticated/clients/': typeof AuthenticatedClientsIndexRoute
   '/_authenticated/demands/': typeof AuthenticatedDemandsIndexRoute
   '/_authenticated/talent-hub/': typeof AuthenticatedTalentHubIndexRoute
@@ -313,6 +322,7 @@ export interface FileRouteTypes {
     | '/demands/new'
     | '/talent-hub/$cvId'
     | '/talent-hub/new'
+    | '/api/public/health'
     | '/clients/'
     | '/demands/'
     | '/talent-hub/'
@@ -341,6 +351,7 @@ export interface FileRouteTypes {
     | '/demands/new'
     | '/talent-hub/$cvId'
     | '/talent-hub/new'
+    | '/api/public/health'
     | '/clients'
     | '/demands'
     | '/talent-hub'
@@ -372,6 +383,7 @@ export interface FileRouteTypes {
     | '/_authenticated/demands/new'
     | '/_authenticated/talent-hub/$cvId'
     | '/_authenticated/talent-hub/new'
+    | '/api/public/health'
     | '/_authenticated/clients/'
     | '/_authenticated/demands/'
     | '/_authenticated/talent-hub/'
@@ -387,6 +399,7 @@ export interface RootRouteChildren {
   SetPasswordRoute: typeof SetPasswordRoute
   JobsJobIdRoute: typeof JobsJobIdRoute
   JobsIndexRoute: typeof JobsIndexRoute
+  ApiPublicHealthRoute: typeof ApiPublicHealthRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -580,6 +593,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTalentHubNewRouteImport
       parentRoute: typeof AuthenticatedTalentHubRoute
     }
+    '/api/public/health': {
+      id: '/api/public/health'
+      path: '/api/public/health'
+      fullPath: '/api/public/health'
+      preLoaderRoute: typeof ApiPublicHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/demands/$demandId/edit': {
       id: '/_authenticated/demands/$demandId/edit'
       path: '/edit'
@@ -694,6 +714,7 @@ const rootRouteChildren: RootRouteChildren = {
   SetPasswordRoute: SetPasswordRoute,
   JobsJobIdRoute: JobsJobIdRoute,
   JobsIndexRoute: JobsIndexRoute,
+  ApiPublicHealthRoute: ApiPublicHealthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

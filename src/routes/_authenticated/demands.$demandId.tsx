@@ -368,7 +368,7 @@ function DemandDetail() {
             return dc ? (
               <div className="space-y-2">
                 <div className="flex flex-wrap gap-2">
-                  <CandidateDocumentPreview path={dc.talent_hub_cvs?.cv_url ?? null} name={dc.talent_hub_cvs?.full_name ?? tx("Candidate", "Candidat")} />
+                  <CandidateDocumentPreview cvId={dc.cv_id} path={dc.talent_hub_cvs?.cv_url ?? null} name={dc.talent_hub_cvs?.full_name ?? tx("Candidate", "Candidat")} />
                   <CandidateDossier dcId={dc.id} name={dc.talent_hub_cvs?.full_name ?? tx("Candidate", "Candidat")} stage={dc.stage} roles={myRoles} />
                   <CandidateChat dcId={dc.id} name={dc.talent_hub_cvs?.full_name ?? tx("Candidate", "Candidat")} roles={myRoles} userId={user.id} assigned={demand.assigned_to === user.id} />
                   <CandidateInterview dcId={dc.id} name={dc.talent_hub_cvs?.full_name ?? tx("Candidate", "Candidat")} roles={myRoles} assigned={demand.assigned_to === user.id} />
@@ -430,7 +430,7 @@ function DemandDetail() {
                       </div>
                       <div className="grid gap-3 sm:grid-cols-2">
                         <div className="flex flex-wrap gap-2 sm:col-span-2">
-                          <CandidateDocumentPreview path={cv.cv_url} name={cv.full_name} />
+                          <CandidateDocumentPreview cvId={dc.cv_id} path={cv.cv_url} name={cv.full_name} />
                           <CandidateDossier dcId={dc.id} name={cv.full_name} stage={dc.stage} roles={myRoles} />
                           <CandidateChat dcId={dc.id} name={cv.full_name} roles={myRoles} userId={user.id} assigned={demand.assigned_to === user.id} />
                           <CandidateInterview dcId={dc.id} name={cv.full_name} roles={myRoles} assigned={demand.assigned_to === user.id} />

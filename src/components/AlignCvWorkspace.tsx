@@ -24,8 +24,11 @@ async function fileData(file: File) {
   return { name: file.name, base64 };
 }
 
-export function AlignCvWorkspace({ initialCv, onSave, onDownloadDocx }: {
+export function AlignCvWorkspace({ initialCv, sourceFile, blankCv, onSave, onDownloadDocx }: {
   initialCv?: AlignedCv;
+  /** The candidate's stored CV, preselected so the user does not upload it again. */
+  sourceFile?: File | null;
+  blankCv?: AlignedCv;
   onSave?: (cv: AlignedCv, blob: Blob, anonymous: boolean, language: "fr" | "en", branded: boolean) => Promise<void>;
   onDownloadDocx?: (cv: AlignedCv, anonymous: boolean, language: "fr" | "en", branded: boolean) => Promise<void>;
 }) {
@@ -33,7 +36,11 @@ export function AlignCvWorkspace({ initialCv, onSave, onDownloadDocx }: {
   const fr = i18n.language.startsWith("fr");
   const tx = (en: string, french: string) => fr ? french : en;
   const callAlign = useServerFn(alignCv);
-  const [candidate, setCandidate] = useState<File | null>(null);
+  const hub = !!onSave;
+  const [candidate, setCandidate] = useState<File | null>(sourceFile ?? null);
+  const [analysed, setAnalysed] = useState(false);
+  const [specKey, setSpecKey] = useState(0);
+  useEffect(() => { if (sourceFile) setCandidate((current) => current ?? sourceFile); }, [sourceFile]);
   const [specification, setSpecification] = useState<File | null>(null);
   const [language, setLanguage] = useState<"fr" | "en">(fr ? "fr" : "en");
   const [target, setTarget] = useState("");
@@ -56,12 +63,12 @@ export function AlignCvWorkspace({ initialCv, onSave, onDownloadDocx }: {
     setter(file); setError("");
   }
   async function align() {
-    if (!candidate || !specification || busy) return;
+    if (!candidate || busy) return;
     setBusy(true); setError("");
     const current = ++version.current;
     try {
-      const [source, job] = await Promise.all([fileData(candidate), fileData(specification)]);
-      const response = await callAlign({ data: { candidate: source, specification: job, language, target_role: target } });
+      const [source, job] = await Promise.all([fileData(candidate), specification ? fileData(specification) : null]);
+      const response = await callAlign({ data: { candidate: source, ...(job ? { specification: job } : {}), language, target_role: job ? target : "" } });
       if (current !== version.current) return;
       if (!response.ok) {
         const messages = {
@@ -76,7 +83,7 @@ export function AlignCvWorkspace({ initialCv, onSave, onDownloadDocx }: {
         };
         setError(messages[response.error]); return;
       }
-      setResult(response.result); setCv(response.result.cv); setConfirmed(false); setPreviewUrl(""); setTab("review");
+      setResult(response.result); setCv(response.result.cv); setConfirmed(false); setPreviewUrl(""); setAnalysed(!!job); setTab(job ? "review" : "edit");
     } catch { setError(tx("Alignment failed. Your documents have been preserved.", "L’alignement a échoué. Vos documents sont conservés.")); }
     finally { if (current === version.current) setBusy(false); }
   }
@@ -97,38 +104,42 @@ export function AlignCvWorkspace({ initialCv, onSave, onDownloadDocx }: {
   }
   const changeSettings = () => { setConfirmed(false); setPreviewUrl(""); };
   return <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-8">
-    <div className="flex items-start gap-3"><div className="rounded-md bg-primary/10 p-3"><Sparkles className="h-6 w-6 text-primary" /></div><div><h1 className="text-2xl font-bold">{initialCv ? tx("Generate ITROAD CV", "Générer le CV ITROAD") : "Align CV"}</h1><p className="mt-1 text-sm text-muted-foreground">ITROAD Consulting · {tx("Candidate profile & client requirements", "Profil candidat & exigences client")}</p></div></div>
+    <div className="flex items-start gap-3"><div className="rounded-md bg-primary/10 p-3"><Sparkles className="h-6 w-6 text-primary" /></div><div><h1 className="text-2xl font-bold">{hub ? tx("Generate ITROAD CV", "Générer le CV ITROAD") : "Align CV"}</h1><p className="mt-1 text-sm text-muted-foreground">ITROAD Consulting · {tx("Candidate profile & client requirements", "Profil candidat & exigences client")}</p></div></div>
     <section className="space-y-4 border-y py-5">
-      {!initialCv && <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <UploadDocument title={tx("Candidate CV", "CV candidat")} file={candidate} disabled={busy} onChange={(file) => choose(file, setCandidate)} fr={fr} />
-        <UploadDocument title={tx("Job specification", "Fiche de poste")} file={specification} disabled={busy} onChange={(file) => choose(file, setSpecification)} fr={fr} />
-      </div>}
-      <div className="grid items-end gap-4 sm:grid-cols-[1fr_160px_auto]">
-        {!initialCv && <Field label={tx("Target position (optional)", "Poste ciblé (facultatif)")}><Input value={target} maxLength={200} disabled={busy} onChange={(e) => setTarget(e.target.value)} /></Field>}
-        <Field label={tx("CV language", "Langue du CV")}><Select value={language} disabled={busy} onValueChange={(value) => { if (value === "fr" || value === "en") { setLanguage(value); changeSettings(); } }}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="fr">Français</SelectItem><SelectItem value="en">English</SelectItem></SelectContent></Select></Field>
-        {!initialCv && <Button disabled={busy || !candidate || !specification} onClick={align}>{busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}{busy ? tx("Aligning…", "Alignement…") : tx("Align CV", "Aligner le CV")}</Button>}
+        <div className="min-w-0 space-y-1"><UploadDocument key={specKey} title={tx("Job specification (optional)", "Fiche de poste (facultatif)")} file={specification} disabled={busy} onChange={(file) => choose(file, setSpecification)} fr={fr} />
+          {specification ? <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => { setSpecification(null); setSpecKey((key) => key + 1); }}>{tx("Remove job specification", "Retirer la fiche de poste")}</Button> : null}</div>
       </div>
-      <p className="text-xs text-muted-foreground">{initialCv ? tx("Edit the CV, choose its document language, preview, and save a new version to the candidate profile.", "Modifiez le CV, choisissez sa langue, prévisualisez-le et enregistrez une nouvelle version dans le profil candidat.") : tx("Documents are processed by the configured AI service. They are not automatically saved to the CV Hub.", "Documents traités par le service IA configuré. Ils ne sont pas enregistrés automatiquement dans le CV Hub.")}</p>
+      <div className="grid items-end gap-4 sm:grid-cols-[1fr_160px_auto]">
+        {specification ? <Field label={tx("Target position (optional)", "Poste ciblé (facultatif)")}><Input value={target} maxLength={200} disabled={busy} onChange={(e) => setTarget(e.target.value)} /></Field> : <p className="text-sm text-muted-foreground">{tx("No job specification: the CV keeps all its content and only receives the ITROAD design.", "Sans fiche de poste : le CV conserve tout son contenu et reçoit uniquement le design ITROAD.")}</p>}
+        <Field label={tx("CV language", "Langue du CV")}><Select value={language} disabled={busy} onValueChange={(value) => { if (value === "fr" || value === "en") { setLanguage(value); changeSettings(); } }}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="fr">Français</SelectItem><SelectItem value="en">English</SelectItem></SelectContent></Select></Field>
+        <Button disabled={busy || !candidate} onClick={align}>{busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}{busy ? (specification ? tx("Aligning…", "Alignement…") : tx("Reading CV…", "Lecture du CV…")) : specification ? tx("Align with job specification", "Aligner sur la fiche de poste") : tx("Brand CV only", "Appliquer le design ITROAD")}</Button>
+      </div>
+      <p className="text-xs text-muted-foreground">{hub ? tx("Check the CV content, preview it, then save the new version to the candidate profile. ", "Vérifiez le contenu du CV, prévisualisez-le, puis enregistrez la nouvelle version dans le profil candidat. ") : ""}{tx("Documents are processed by the configured AI service. They are not automatically saved to the CV Hub.", "Documents traités par le service IA configuré. Ils ne sont pas enregistrés automatiquement dans le CV Hub.")}</p>
+      {blankCv && !cv ? <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => { setResult(workspaceResult(blankCv)); setCv(blankCv); setAnalysed(false); setTab("edit"); }}>{tx("Start from a blank form", "Partir d’un formulaire vierge")}</Button> : null}
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
     </section>
     {result && cv ? <>
       <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">{cv.role_title}</h2><p className="text-sm text-muted-foreground">{cv.full_name}</p></div>{!initialCv && <Button variant="ghost" size="sm" disabled={busy} onClick={() => { setCv(null); setResult(null); setPreviewUrl(""); setConfirmed(false); setError(""); }}><RotateCcw className="mr-2 h-4 w-4" />{tx("New alignment", "Nouvel alignement")}</Button>}</div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">{cv.role_title}</h2><p className="text-sm text-muted-foreground">{cv.full_name}</p></div><Button variant="ghost" size="sm" disabled={busy} onClick={() => { setCv(null); setResult(null); setPreviewUrl(""); setConfirmed(false); setError(""); }}><RotateCcw className="mr-2 h-4 w-4" />{tx("Start over", "Recommencer")}</Button></div>
         {result.requires_anonymous || result.requires_no_branding ? <div className="flex gap-3 border-l-4 border-chart-4 bg-muted p-4"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-foreground" /><p className="text-sm">{tx("The client requires", "Le client exige")}{result.requires_anonymous ? tx(" an anonymous CV", " un CV anonyme") : ""}{result.requires_anonymous && result.requires_no_branding ? tx(" and", " et") : ""}{result.requires_no_branding ? tx(" no agency logo", " aucun logo de cabinet") : ""}. {tx("Check export options before client submission.", "Vérifiez les options d’export avant l’envoi au client.")}</p></div> : null}
         <div className="flex flex-wrap gap-x-8 gap-y-3"><label className="flex items-center gap-2 text-sm"><Switch checked={branded} onCheckedChange={(value) => { setBranded(value); changeSettings(); }} />{tx("ITROAD branding", "Logo ITROAD")}</label><label className="flex items-center gap-2 text-sm"><Switch checked={anonymous} onCheckedChange={(value) => { setAnonymous(value); changeSettings(); }} />{tx("Anonymous profile", "Profil anonyme")}</label></div>
       </section>
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="grid w-full grid-cols-3 sm:w-auto sm:inline-flex"><TabsTrigger value="review"><CheckCircle2 className="mr-1 h-4 w-4" />{tx("Review", "Analyse")}</TabsTrigger><TabsTrigger value="edit"><Pencil className="mr-1 h-4 w-4" />{tx("CV content", "Contenu CV")}</TabsTrigger><TabsTrigger value="preview"><Eye className="mr-1 h-4 w-4" />{tx("Preview", "Aperçu")}</TabsTrigger></TabsList>
         <TabsContent value="review" className="space-y-6 pt-4">
-          <div><h3 className="mb-3 font-semibold">{tx("Supported requirements", "Exigences justifiées")}</h3><div className="divide-y">{result.matches.map((match, index) => <div key={index} className="grid gap-2 py-3 sm:grid-cols-2"><p className="text-sm font-medium">{match.requirement}</p><p className="text-sm text-muted-foreground">{match.evidence}</p></div>)}</div></div>
+          {!analysed ? <p className="text-sm text-muted-foreground">{tx("Branding only: no job specification was used, so the content was not changed and there is no analysis. Check everything under “CV content”.", "Design uniquement : aucune fiche de poste n’a été utilisée, le contenu n’a donc pas été modifié et il n’y a pas d’analyse. Vérifiez tout dans « Contenu CV ».")}</p> : null}
+          <div className={analysed ? "" : "hidden"}><h3 className="mb-3 font-semibold">{tx("Supported requirements", "Exigences justifiées")}</h3><div className="divide-y">{result.matches.map((match, index) => <div key={index} className="grid gap-2 py-3 sm:grid-cols-2"><p className="text-sm font-medium">{match.requirement}</p><p className="text-sm text-muted-foreground">{match.evidence}</p></div>)}</div></div>
           <Report title={tx("Missing or unconfirmed requirements", "Exigences manquantes ou à confirmer")} lines={result.gaps} />
           <Report title={tx("Editorial changes", "Adaptations rédactionnelles")} lines={result.changes} />
           <Report title={tx("Client submission requirements", "Conditions de présentation au client")} lines={result.submission_requirements} />
         </TabsContent>
         <TabsContent value="edit" className="space-y-5 pt-4">
           <div className="grid gap-3 sm:grid-cols-2"><Field label={tx("Candidate name", "Nom candidat")}><Input value={cv.full_name} onChange={(e) => update({ ...cv, full_name: e.target.value })} /></Field><Field label={tx("Professional title", "Titre professionnel")}><Input value={cv.role_title} onChange={(e) => update({ ...cv, role_title: e.target.value })} /></Field></div>
-          <Field label={tx("Profile", "Profil")}><Textarea rows={5} value={cv.profile} onChange={(e) => update({ ...cv, profile: e.target.value })} /></Field>
+          <Field label={tx("Profile", "Profil")}><Textarea rows={8} value={cv.profile} onChange={(e) => update({ ...cv, profile: e.target.value })} /></Field>
           <div className="grid gap-3 sm:grid-cols-2"><Field label={tx("Skills", "Compétences")}><Textarea rows={5} value={cv.skill_groups.join("\n")} onChange={(e) => update({ ...cv, skill_groups: e.target.value.split("\n") })} /></Field><Field label={tx("Languages", "Langues")}><Textarea rows={5} value={cv.languages.join("\n")} onChange={(e) => update({ ...cv, languages: e.target.value.split("\n") })} /></Field></div>
+          <Field label={tx("Additional information (certifications, interests…)", "Informations complémentaires (certifications, centres d’intérêt…)")}><Textarea rows={3} value={cv.additional.join("\n")} onChange={(e) => update({ ...cv, additional: e.target.value.split("\n") })} /></Field>
           <h3 className="font-semibold">{tx("Experience", "Expériences")}</h3>
           <Button variant="outline" size="sm" onClick={() => update({ ...cv, experiences: [...cv.experiences, { title: "", company: "", period: "", description: "", bullets: [], environment: "" }] })}>{tx("Add experience", "Ajouter une expérience")}</Button>
           {cv.experiences.map((experience, index) => <div key={index} className="space-y-3 border-t py-4">
@@ -148,7 +159,7 @@ export function AlignCvWorkspace({ initialCv, onSave, onDownloadDocx }: {
         <TabsContent value="preview" className="pt-4">{previewUrl ? <iframe title={tx("Aligned CV preview", "Aperçu du CV aligné")} src={previewUrl} className="h-[720px] max-h-[75vh] w-full rounded-md border bg-card" /> : <div className="flex min-h-52 items-center justify-center border bg-muted/40"><Button variant="outline" disabled={exporting} onClick={() => exportPdf(false)}><Eye className="mr-2 h-4 w-4" />{tx("Generate preview", "Générer l’aperçu")}</Button></div>}</TabsContent>
       </Tabs>
       <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t bg-background py-4">
-        <label className="mr-auto flex max-w-lg items-center gap-2 text-sm"><Switch checked={confirmed} onCheckedChange={setConfirmed} />{tx("I have verified the CV facts and client requirements.", "J’ai vérifié les informations du CV et les exigences client.")}</label>
+        <label className="mr-auto flex max-w-lg items-center gap-2 text-sm"><Switch checked={confirmed} onCheckedChange={setConfirmed} />{analysed ? tx("I have verified the CV facts and client requirements.", "J’ai vérifié les informations du CV et les exigences client.") : tx("I have verified the CV content.", "J’ai vérifié le contenu du CV.")}</label>
         <Button variant="outline" disabled={exporting} onClick={() => exportPdf(false)}><Eye className="mr-2 h-4 w-4" />{tx("Preview", "Aperçu")}</Button>
         <Button disabled={!confirmed || exporting} onClick={() => exportPdf(true)}>{exporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}{tx("Download PDF", "Télécharger PDF")}</Button>
         {onDownloadDocx && <Button variant="outline" disabled={!confirmed || exporting} onClick={async () => { if (!cv) return; setExporting(true); try { await onDownloadDocx(cv, anonymous, language, branded); } catch { toast.error(tx("DOCX generation failed.", "La génération DOCX a échoué.")); } finally { setExporting(false); } }}>{tx("Download DOCX", "Télécharger DOCX")}</Button>}

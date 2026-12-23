@@ -19,5 +19,7 @@ export async function buildAlignedDocx(cv: AlignedCv, anonymous: boolean, langua
   for (const e of cv.educations) children.push(line(`${e.title} · ${e.school}`, true), line(`${e.period} · ${e.location}`));
   if (cv.projects.length) children.push(heading(fr ? "Projets et certifications" : "Projects and certifications"));
   for (const p of cv.projects) children.push(line(p.name, true), line(p.description), line(p.technologies));
+  const additional = cv.additional.filter(s => s.trim());
+  if (additional.length) children.push(heading(fr ? "Informations complémentaires" : "Additional information"), ...additional.map(s => line(s)));
   return Packer.toBlob(new Document({ sections: [{ children }] }));
 }

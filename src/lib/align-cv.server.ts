@@ -1,7 +1,8 @@
 import process from "node:process";
 import { generateResponse, GatewayError } from "@lovable.dev/ai-gateway";
 import { zodToJsonSchema } from "zod-to-json-schema";
-import { ALIGN_CV_PROMPT, alignmentResultSchema, alignCvInputSchema } from "./align-cv";
+import { ALIGN_CV_PROMPT, BRAND_CV_PROMPT, alignedCvSchema, alignmentResultSchema, alignCvInputSchema } from "./align-cv";
+import { workspaceResult } from "./cv-workspace";
 import { openAiModel, resolveAiProvider } from "./ai-provider";
 import { callOpenAiResponses } from "./ai-provider.server";
 import type { z } from "zod";
@@ -10,23 +11,37 @@ type AlignCvInput = z.infer<typeof alignCvInputSchema>;
 
 // One request shape for both providers, so the prompt and documents can never drift apart.
 function alignRequest(data: AlignCvInput) {
+  const candidate = { type: "input_file" as const, filename: data.candidate.name, file_data: `data:application/pdf;base64,${data.candidate.base64}` };
+  // Without a job specification the CV is only moved into the branded template, content untouched.
+  if (!data.specification) return {
+    instructions: BRAND_CV_PROMPT,
+    input: [{ role: "user" as const, content: [
+      { type: "input_text" as const, text: "Copy the complete content of this CV into the structure without changing it." },
+      candidate,
+    ] }],
+    text: { format: { type: "json_schema" as const, name: "branded_cv", strict: true, schema: zodToJsonSchema(alignedCvSchema, { $refStrategy: "none" }) } },
+  };
   return {
     instructions: ALIGN_CV_PROMPT,
     input: [{ role: "user" as const, content: [
       { type: "input_text" as const, text: `Output language: ${data.language}. Target role: ${data.target_role || "Select the role evidenced by the source CV"}. First document: candidate CV. Second document: client specification.` },
-      { type: "input_file" as const, filename: data.candidate.name, file_data: `data:application/pdf;base64,${data.candidate.base64}` },
+      candidate,
       { type: "input_file" as const, filename: data.specification.name, file_data: `data:application/pdf;base64,${data.specification.base64}` },
     ] }],
     text: { format: { type: "json_schema" as const, name: "aligned_cv", strict: true, schema: zodToJsonSchema(alignmentResultSchema, { $refStrategy: "none" }) } },
   };
 }
 
-function parseAlignment(output: string) {
+function parseAlignment(output: string, brandingOnly: boolean) {
   let json: unknown;
   try {
     json = JSON.parse(output);
   } catch {
     return { ok: false as const, error: "invalid" as const };
+  }
+  if (brandingOnly) {
+    const cv = alignedCvSchema.safeParse(json);
+    return cv.success ? { ok: true as const, result: workspaceResult(cv.data) } : { ok: false as const, error: "invalid" as const };
   }
   const result = alignmentResultSchema.safeParse(json);
   if (!result.success) return { ok: false as const, error: "invalid" as const };
@@ -36,7 +51,7 @@ function parseAlignment(output: string) {
 // Self-hosted path: the server's own OpenAI key, same request as the managed gateway.
 async function generateWithOpenAi(data: AlignCvInput) {
   const answer = await callOpenAiResponses({ model: openAiModel(process.env, "align"), ...alignRequest(data) });
-  if (answer.ok) return parseAlignment(answer.text);
+  if (answer.ok) return parseAlignment(answer.text, !data.specification);
   if (answer.reason === "refused") return { ok: false as const, error: "refused" as const };
   if (answer.reason === "incomplete") return { ok: false as const, error: "incomplete" as const };
   if (answer.reason === "credits") return { ok: false as const, error: "credits" as const };
@@ -49,14 +64,15 @@ async function generateWithOpenAi(data: AlignCvInput) {
 export async function generateAlignedCv(data: AlignCvInput) {
   if (resolveAiProvider(process.env) === "openai") return generateWithOpenAi(data);
   try {
-    const response = await generateResponse({ model: "openai/gpt-6.1-sol", ...alignRequest(data) });
+    // Copying a CV into the template needs no deliberation; low effort keeps the wait short.
+    const response = await generateResponse({ model: "openai/gpt-6.1-sol", ...alignRequest(data), ...(data.specification ? {} : { reasoning: { effort: "low" as const } }) });
     const messages = response.output.filter((item) => item.type === "message");
     if (messages.some((item) => item.content.some((part) => part.type === "refusal"))) {
       return { ok: false as const, error: "refused" as const };
     }
     if (response.status !== "completed") return { ok: false as const, error: "incomplete" as const };
     const output = messages.flatMap((item) => item.content.flatMap((part) => part.type === "output_text" ? [part.text] : [])).join("");
-    return parseAlignment(output);
+    return parseAlignment(output, !data.specification);
   } catch (error) {
     if (error instanceof GatewayError) {
       console.error("Align CV gateway failure", { code: error.code, outcome: error.outcome, ids: error.ids });

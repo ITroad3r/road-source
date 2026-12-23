@@ -11,7 +11,12 @@ export function toWorkspaceCv(cv: CvData): AlignedCv {
     educations: cv.educations.map(e => ({ school: e.school, period: e.period, location: e.location,
       title: [e.title, ...e.notes].filter(Boolean).join("\n") })),
     projects: cv.others.filter(Boolean).map(description => ({ name: "", description, technologies: "" })),
+    additional: [],
   };
+}
+
+export function blankWorkspaceCv(full_name = "", role_title = "", skill_groups: string[] = []): AlignedCv {
+  return { full_name, role_title, profile: "", skill_groups, languages: [], experiences: [], educations: [], projects: [], additional: [] };
 }
 
 export function workspaceResult(cv: AlignedCv): AlignmentResult {

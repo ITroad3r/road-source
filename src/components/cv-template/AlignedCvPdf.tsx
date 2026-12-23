@@ -30,7 +30,7 @@ export function AlignedCvPdf({ cv, palette: c, language, anonymous, branded }: {
   cv: AlignedCv; palette: CvPalette; language: "fr" | "en"; anonymous: boolean; branded: boolean;
 }) {
   const fr = language === "fr";
-  const headings = fr ? ["Formation", "Compétences", "Langues", "Profil", "Expériences Professionnelles", "Projets Réalisés", "Environnement"] : ["Education", "Skills", "Languages", "Profile", "Professional Experience", "Projects", "Environment"];
+  const headings = fr ? ["Formation", "Compétences", "Langues", "Profil", "Expériences Professionnelles", "Projets Réalisés", "Environnement", "Informations complémentaires"] : ["Education", "Skills", "Languages", "Profile", "Professional Experience", "Projects", "Environment", "Additional information"];
   const side: Block[] = [];
   if (cv.educations.length) side.push({ kind: "heading", text: headings[0] ?? "" });
   cv.educations.forEach((e) => side.push({ kind: "title", text: e.school }, { kind: "meta", text: [e.period, e.location].filter(Boolean).join(" · ") }, { kind: "body", text: e.title }));
@@ -38,7 +38,10 @@ export function AlignedCvPdf({ cv, palette: c, language, anonymous, branded }: {
   cv.skill_groups.forEach((text) => side.push({ kind: "body", text }));
   if (cv.languages.length) side.push({ kind: "heading", text: headings[2] ?? "" });
   cv.languages.forEach((text) => side.push({ kind: "body", text }));
-  const main: Block[] = [{ kind: "heading", text: headings[3] ?? "" }, { kind: "body", text: cv.profile }];
+  const additional = cv.additional.filter((text) => text.trim());
+  if (additional.length) side.push({ kind: "heading", text: headings[7] ?? "" });
+  additional.forEach((text) => side.push({ kind: "body", text }));
+  const main: Block[] = cv.profile.trim() ? [{ kind: "heading", text: headings[3] ?? "" }, { kind: "body", text: cv.profile }] : [];
   if (cv.experiences.length) main.push({ kind: "heading", text: headings[4] ?? "" });
   cv.experiences.forEach((e) => {
     main.push({ kind: "title", text: e.title }, { kind: "company", text: e.company }, { kind: "meta", text: e.period });

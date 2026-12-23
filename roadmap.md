@@ -6,6 +6,8 @@
 - Not exercised: real AI extraction, profile-save requests, and the external self-hosted server.
 
 # CV branding without job specification (Dec 23)
-- [ ] Brand-only reading keeps the full CV content (profile, skills, projects, extras) and shows it in CV content before export.
-- [ ] Job specification optional in both Align CV and Generate ITROAD CV.
-- [ ] Candidate ticket CV button opens the latest generated ITROAD CV.
+- [x] Brand-only reading keeps the full CV content and shows it in CV content before export (checked with the user's TEST-CV.pdf).
+- [x] Job specification optional in both Align CV and Generate ITROAD CV.
+- [x] Candidate ticket CV button opens the latest generated ITROAD CV.
+- Not exercised: alignment with a job specification after this change, a stored-PDF candidate in Generate ITROAD CV, French screens, the self-hosted server.
+- Open question: should the CV language default to the source CV's language?

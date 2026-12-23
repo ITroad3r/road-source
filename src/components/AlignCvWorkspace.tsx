@@ -14,6 +14,7 @@ import { alignCv } from "@/lib/align-cv.functions";
 import { validateAlignmentFile, type AlignedCv, type AlignmentResult } from "@/lib/align-cv";
 import { toast } from "sonner";
 import { workspaceResult } from "@/lib/cv-workspace";
+import { cvContentLanguage, pdfCvLanguage } from "@/lib/cv-language";
 
 async function fileData(file: File) {
   const base64 = await new Promise<string>((resolve, reject) => {
@@ -42,7 +43,9 @@ export function AlignCvWorkspace({ initialCv, sourceFile, blankCv, onSave, onDow
   const [specKey, setSpecKey] = useState(0);
   useEffect(() => { if (sourceFile) setCandidate((current) => current ?? sourceFile); }, [sourceFile]);
   const [specification, setSpecification] = useState<File | null>(null);
-  const [language, setLanguage] = useState<"fr" | "en">(fr ? "fr" : "en");
+  const [language, setLanguage] = useState<"fr" | "en">(() => initialCv ? cvContentLanguage(initialCv) ?? "en" : "en");
+  const [detectingLanguage, setDetectingLanguage] = useState(false);
+  const manualLanguage = useRef(false);
   const [target, setTarget] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<AlignmentResult | null>(() => initialCv ? workspaceResult(initialCv) : null);
@@ -57,6 +60,19 @@ export function AlignCvWorkspace({ initialCv, sourceFile, blankCv, onSave, onDow
   const version = useRef(0);
   useEffect(() => () => { version.current++; }, []);
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
+  useEffect(() => {
+    if (!candidate) return;
+    let cancelled = false;
+    manualLanguage.current = false;
+    setDetectingLanguage(true);
+    void pdfCvLanguage(candidate).then(detected => {
+      if (!cancelled && detected && !manualLanguage.current) {
+        setLanguage(detected); setConfirmed(false); setPreviewUrl("");
+      }
+    }).catch(() => { /* Scanned PDFs fall back to extracted CV content after AI reading. */ })
+      .finally(() => { if (!cancelled) setDetectingLanguage(false); });
+    return () => { cancelled = true; };
+  }, [candidate]);
   function update(next: AlignedCv) { setCv(next); setConfirmed(false); setPreviewUrl(""); }
   function choose(file: File | null, setter: (f: File | null) => void) {
     if (file && !validateAlignmentFile(file)) { toast.error(tx("Choose a PDF up to 10 MB.", "Choisissez un PDF de 10 Mo maximum.")); return; }
@@ -84,6 +100,10 @@ export function AlignCvWorkspace({ initialCv, sourceFile, blankCv, onSave, onDow
         setError(messages[response.error]); return;
       }
       setResult(response.result); setCv(response.result.cv); setConfirmed(false); setPreviewUrl(""); setAnalysed(!!job); setTab(job ? "review" : "edit");
+      if (!job && !manualLanguage.current) {
+        const detected = cvContentLanguage(response.result.cv);
+        if (detected) setLanguage(detected);
+      }
     } catch { setError(tx("Alignment failed. Your documents have been preserved.", "L’alignement a échoué. Vos documents sont conservés.")); }
     finally { if (current === version.current) setBusy(false); }
   }
@@ -113,8 +133,8 @@ export function AlignCvWorkspace({ initialCv, sourceFile, blankCv, onSave, onDow
       </div>
       <div className="grid items-end gap-4 sm:grid-cols-[1fr_160px_auto]">
         {specification ? <Field label={tx("Target position (optional)", "Poste ciblé (facultatif)")}><Input value={target} maxLength={200} disabled={busy} onChange={(e) => setTarget(e.target.value)} /></Field> : <p className="text-sm text-muted-foreground">{tx("No job specification: the CV keeps all its content and only receives the ITROAD design.", "Sans fiche de poste : le CV conserve tout son contenu et reçoit uniquement le design ITROAD.")}</p>}
-        <Field label={tx("CV language", "Langue du CV")}><Select value={language} disabled={busy} onValueChange={(value) => { if (value === "fr" || value === "en") { setLanguage(value); changeSettings(); } }}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="fr">Français</SelectItem><SelectItem value="en">English</SelectItem></SelectContent></Select></Field>
-        <Button disabled={busy || !candidate} onClick={align}>{busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}{busy ? (specification ? tx("Aligning…", "Alignement…") : tx("Reading CV…", "Lecture du CV…")) : specification ? tx("Align with job specification", "Aligner sur la fiche de poste") : tx("Brand CV only", "Appliquer le design ITROAD")}</Button>
+        <Field label={tx("CV language", "Langue du CV")}><Select value={language} disabled={busy} onValueChange={(value) => { if (value === "fr" || value === "en") { manualLanguage.current = true; setLanguage(value); changeSettings(); } }}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="fr">Français</SelectItem><SelectItem value="en">English</SelectItem></SelectContent></Select></Field>
+        <Button disabled={busy || detectingLanguage || !candidate} onClick={align}>{busy || detectingLanguage ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}{detectingLanguage ? tx("Detecting CV language…", "Détection de la langue du CV…") : busy ? (specification ? tx("Aligning…", "Alignement…") : tx("Reading CV…", "Lecture du CV…")) : specification ? tx("Align with job specification", "Aligner sur la fiche de poste") : tx("Brand CV only", "Appliquer le design ITROAD")}</Button>
       </div>
       <p className="text-xs text-muted-foreground">{hub ? tx("Check the CV content, preview it, then save the new version to the candidate profile. ", "Vérifiez le contenu du CV, prévisualisez-le, puis enregistrez la nouvelle version dans le profil candidat. ") : ""}{tx("Documents are processed by the configured AI service. They are not automatically saved to the CV Hub.", "Documents traités par le service IA configuré. Ils ne sont pas enregistrés automatiquement dans le CV Hub.")}</p>
       {blankCv && !cv ? <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => { setResult(workspaceResult(blankCv)); setCv(blankCv); setAnalysed(false); setTab("edit"); }}>{tx("Start from a blank form", "Partir d’un formulaire vierge")}</Button> : null}

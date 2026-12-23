@@ -10,4 +10,4 @@
 - [x] Job specification optional in both Align CV and Generate ITROAD CV.
 - [x] Candidate ticket CV button opens the latest generated ITROAD CV.
 - Not exercised: alignment with a job specification after this change, a stored-PDF candidate in Generate ITROAD CV, French screens, the self-hosted server.
-- Open question: should the CV language default to the source CV's language?
+- [x] CV language defaults to the source document language and remains editable.

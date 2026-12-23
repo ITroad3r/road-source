@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { alignCv } from "@/lib/align-cv.functions";
 import { validateAlignmentFile, type AlignedCv, type AlignmentResult } from "@/lib/align-cv";
 import { toast } from "sonner";
+import { workspaceResult } from "@/lib/cv-workspace";
 
 async function fileData(file: File) {
   const base64 = await new Promise<string>((resolve, reject) => {
@@ -23,7 +24,11 @@ async function fileData(file: File) {
   return { name: file.name, base64 };
 }
 
-export function AlignCvWorkspace() {
+export function AlignCvWorkspace({ initialCv, onSave, onDownloadDocx }: {
+  initialCv?: AlignedCv;
+  onSave?: (cv: AlignedCv, blob: Blob, anonymous: boolean, language: "fr" | "en", branded: boolean) => Promise<void>;
+  onDownloadDocx?: (cv: AlignedCv, anonymous: boolean, language: "fr" | "en", branded: boolean) => Promise<void>;
+}) {
   const { i18n } = useTranslation();
   const fr = i18n.language.startsWith("fr");
   const tx = (en: string, french: string) => fr ? french : en;
@@ -33,12 +38,12 @@ export function AlignCvWorkspace() {
   const [language, setLanguage] = useState<"fr" | "en">(fr ? "fr" : "en");
   const [target, setTarget] = useState("");
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<AlignmentResult | null>(null);
-  const [cv, setCv] = useState<AlignedCv | null>(null);
+  const [result, setResult] = useState<AlignmentResult | null>(() => initialCv ? workspaceResult(initialCv) : null);
+  const [cv, setCv] = useState<AlignedCv | null>(initialCv ?? null);
   const [anonymous, setAnonymous] = useState(false);
   const [branded, setBranded] = useState(true);
   const [confirmed, setConfirmed] = useState(false);
-  const [tab, setTab] = useState("review");
+  const [tab, setTab] = useState(initialCv ? "edit" : "review");
   const [previewUrl, setPreviewUrl] = useState("");
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
@@ -75,13 +80,14 @@ export function AlignCvWorkspace() {
     } catch { setError(tx("Alignment failed. Your documents have been preserved.", "L’alignement a échoué. Vos documents sont conservés.")); }
     finally { if (current === version.current) setBusy(false); }
   }
-  async function exportPdf(download: boolean) {
-    if (!cv || exporting || (download && !confirmed)) return;
+  async function exportPdf(download: boolean, save = false) {
+    if (!cv || exporting || ((download || save) && !confirmed)) return;
     setExporting(true);
     try {
       const [{ pdf }, { AlignedCvPdf, readCvPalette }, { createElement }] = await Promise.all([import("@react-pdf/renderer"), import("@/components/cv-template/AlignedCvPdf"), import("react")]);
       const blob = await pdf(createElement(AlignedCvPdf, { cv, palette: readCvPalette(), language, anonymous, branded })).toBlob();
-      if (download) {
+      if (save && onSave) { await onSave(cv, blob, anonymous, language, branded); }
+      else if (download) {
         const { saveAs } = await import("file-saver");
         const filename = (anonymous ? "Candidate" : cv.full_name).replace(/[^\p{L}\p{N}_-]+/gu, "_");
         saveAs(blob, `${branded ? "ITROAD_" : ""}${filename}_Aligned_CV.pdf`);
@@ -91,23 +97,23 @@ export function AlignCvWorkspace() {
   }
   const changeSettings = () => { setConfirmed(false); setPreviewUrl(""); };
   return <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-8">
-    <div className="flex items-start gap-3"><div className="rounded-md bg-primary/10 p-3"><Sparkles className="h-6 w-6 text-primary" /></div><div><h1 className="text-2xl font-bold">Align CV</h1><p className="mt-1 text-sm text-muted-foreground">ITROAD GROUP · {tx("Candidate profile & client requirements", "Profil candidat & exigences client")}</p></div></div>
+    <div className="flex items-start gap-3"><div className="rounded-md bg-primary/10 p-3"><Sparkles className="h-6 w-6 text-primary" /></div><div><h1 className="text-2xl font-bold">{initialCv ? tx("Generate ITROAD CV", "Générer le CV ITROAD") : "Align CV"}</h1><p className="mt-1 text-sm text-muted-foreground">ITROAD Consulting · {tx("Candidate profile & client requirements", "Profil candidat & exigences client")}</p></div></div>
     <section className="space-y-4 border-y py-5">
-      <div className="grid gap-4 sm:grid-cols-2">
+      {!initialCv && <div className="grid gap-4 sm:grid-cols-2">
         <UploadDocument title={tx("Candidate CV", "CV candidat")} file={candidate} disabled={busy} onChange={(file) => choose(file, setCandidate)} fr={fr} />
         <UploadDocument title={tx("Job specification", "Fiche de poste")} file={specification} disabled={busy} onChange={(file) => choose(file, setSpecification)} fr={fr} />
-      </div>
+      </div>}
       <div className="grid items-end gap-4 sm:grid-cols-[1fr_160px_auto]">
-        <Field label={tx("Target position (optional)", "Poste ciblé (facultatif)")}><Input value={target} maxLength={200} disabled={busy} onChange={(e) => setTarget(e.target.value)} /></Field>
-        <Field label={tx("CV language", "Langue du CV")}><Select value={language} disabled={busy || !!result} onValueChange={(value) => { if (value === "fr" || value === "en") setLanguage(value); }}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="fr">Français</SelectItem><SelectItem value="en">English</SelectItem></SelectContent></Select></Field>
-        <Button disabled={busy || !candidate || !specification} onClick={align}>{busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}{busy ? tx("Aligning…", "Alignement…") : tx("Align CV", "Aligner le CV")}</Button>
+        {!initialCv && <Field label={tx("Target position (optional)", "Poste ciblé (facultatif)")}><Input value={target} maxLength={200} disabled={busy} onChange={(e) => setTarget(e.target.value)} /></Field>}
+        <Field label={tx("CV language", "Langue du CV")}><Select value={language} disabled={busy} onValueChange={(value) => { if (value === "fr" || value === "en") { setLanguage(value); changeSettings(); } }}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="fr">Français</SelectItem><SelectItem value="en">English</SelectItem></SelectContent></Select></Field>
+        {!initialCv && <Button disabled={busy || !candidate || !specification} onClick={align}>{busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}{busy ? tx("Aligning…", "Alignement…") : tx("Align CV", "Aligner le CV")}</Button>}
       </div>
-      <p className="text-xs text-muted-foreground">{tx("Documents are processed by Lovable AI. They are not automatically saved to the CV Hub.", "Documents traités par Lovable AI. Ils ne sont pas enregistrés automatiquement dans le CV Hub.")}</p>
+      <p className="text-xs text-muted-foreground">{initialCv ? tx("Edit the CV, choose its document language, preview, and save a new version to the candidate profile.", "Modifiez le CV, choisissez sa langue, prévisualisez-le et enregistrez une nouvelle version dans le profil candidat.") : tx("Documents are processed by the configured AI service. They are not automatically saved to the CV Hub.", "Documents traités par le service IA configuré. Ils ne sont pas enregistrés automatiquement dans le CV Hub.")}</p>
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
     </section>
     {result && cv ? <>
       <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">{result.job_title}</h2><p className="text-sm text-muted-foreground">{cv.full_name}</p></div><Button variant="ghost" size="sm" disabled={busy} onClick={() => { setCv(null); setResult(null); setPreviewUrl(""); setConfirmed(false); setError(""); }}><RotateCcw className="mr-2 h-4 w-4" />{tx("New alignment", "Nouvel alignement")}</Button></div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">{cv.role_title}</h2><p className="text-sm text-muted-foreground">{cv.full_name}</p></div>{!initialCv && <Button variant="ghost" size="sm" disabled={busy} onClick={() => { setCv(null); setResult(null); setPreviewUrl(""); setConfirmed(false); setError(""); }}><RotateCcw className="mr-2 h-4 w-4" />{tx("New alignment", "Nouvel alignement")}</Button>}</div>
         {result.requires_anonymous || result.requires_no_branding ? <div className="flex gap-3 border-l-4 border-chart-4 bg-muted p-4"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-foreground" /><p className="text-sm">{tx("The client requires", "Le client exige")}{result.requires_anonymous ? tx(" an anonymous CV", " un CV anonyme") : ""}{result.requires_anonymous && result.requires_no_branding ? tx(" and", " et") : ""}{result.requires_no_branding ? tx(" no agency logo", " aucun logo de cabinet") : ""}. {tx("Check export options before client submission.", "Vérifiez les options d’export avant l’envoi au client.")}</p></div> : null}
         <div className="flex flex-wrap gap-x-8 gap-y-3"><label className="flex items-center gap-2 text-sm"><Switch checked={branded} onCheckedChange={(value) => { setBranded(value); changeSettings(); }} />{tx("ITROAD branding", "Logo ITROAD")}</label><label className="flex items-center gap-2 text-sm"><Switch checked={anonymous} onCheckedChange={(value) => { setAnonymous(value); changeSettings(); }} />{tx("Anonymous profile", "Profil anonyme")}</label></div>
       </section>
@@ -124,16 +130,20 @@ export function AlignCvWorkspace() {
           <Field label={tx("Profile", "Profil")}><Textarea rows={5} value={cv.profile} onChange={(e) => update({ ...cv, profile: e.target.value })} /></Field>
           <div className="grid gap-3 sm:grid-cols-2"><Field label={tx("Skills", "Compétences")}><Textarea rows={5} value={cv.skill_groups.join("\n")} onChange={(e) => update({ ...cv, skill_groups: e.target.value.split("\n") })} /></Field><Field label={tx("Languages", "Langues")}><Textarea rows={5} value={cv.languages.join("\n")} onChange={(e) => update({ ...cv, languages: e.target.value.split("\n") })} /></Field></div>
           <h3 className="font-semibold">{tx("Experience", "Expériences")}</h3>
+          <Button variant="outline" size="sm" onClick={() => update({ ...cv, experiences: [...cv.experiences, { title: "", company: "", period: "", description: "", bullets: [], environment: "" }] })}>{tx("Add experience", "Ajouter une expérience")}</Button>
           {cv.experiences.map((experience, index) => <div key={index} className="space-y-3 border-t py-4">
             <div className="grid gap-3 sm:grid-cols-3">{(["title", "company", "period"] as const).map((key) => <Field key={key} label={key === "title" ? tx("Position", "Poste") : key === "company" ? tx("Employer", "Employeur") : tx("Dates", "Dates")}><Input value={experience[key]} onChange={(e) => update({ ...cv, experiences: cv.experiences.map((item, i) => i === index ? { ...item, [key]: e.target.value } : item) })} /></Field>)}</div>
             <Field label={tx("Project / context", "Projet / contexte")}><Textarea value={experience.description} onChange={(e) => update({ ...cv, experiences: cv.experiences.map((item, i) => i === index ? { ...item, description: e.target.value } : item) })} /></Field>
             <Field label={tx("Responsibilities", "Missions")}><Textarea rows={5} value={experience.bullets.join("\n")} onChange={(e) => update({ ...cv, experiences: cv.experiences.map((item, i) => i === index ? { ...item, bullets: e.target.value.split("\n") } : item) })} /></Field>
             <Field label={tx("Technical environment", "Environnement technique")}><Input value={experience.environment} onChange={(e) => update({ ...cv, experiences: cv.experiences.map((item, i) => i === index ? { ...item, environment: e.target.value } : item) })} /></Field>
+            <Button variant="ghost" size="sm" onClick={() => update({ ...cv, experiences: cv.experiences.filter((_, i) => i !== index) })}>{tx("Remove experience", "Retirer l’expérience")}</Button>
           </div>)}
           <h3 className="font-semibold">{tx("Education", "Formation")}</h3>
-          {cv.educations.map((education, index) => <div key={index} className="grid gap-3 border-t py-3 sm:grid-cols-2">{(["school", "title", "period", "location"] as const).map((key) => <Field key={key} label={{ school: tx("School", "Établissement"), title: tx("Qualification", "Diplôme"), period: "Dates", location: tx("Location", "Lieu") }[key]}><Input value={education[key]} onChange={(e) => update({ ...cv, educations: cv.educations.map((item, i) => i === index ? { ...item, [key]: e.target.value } : item) })} /></Field>)}</div>)}
+          <Button variant="outline" size="sm" onClick={() => update({ ...cv, educations: [...cv.educations, { school: "", title: "", period: "", location: "" }] })}>{tx("Add education", "Ajouter une formation")}</Button>
+          {cv.educations.map((education, index) => <div key={index} className="grid gap-3 border-t py-3 sm:grid-cols-2">{(["school", "title", "period", "location"] as const).map((key) => <Field key={key} label={{ school: tx("School", "Établissement"), title: tx("Qualification", "Diplôme"), period: "Dates", location: tx("Location", "Lieu") }[key]}><Input value={education[key]} onChange={(e) => update({ ...cv, educations: cv.educations.map((item, i) => i === index ? { ...item, [key]: e.target.value } : item) })} /></Field>)}<Button variant="ghost" size="sm" onClick={() => update({ ...cv, educations: cv.educations.filter((_, i) => i !== index) })}>{tx("Remove education", "Retirer la formation")}</Button></div>)}
           <h3 className="font-semibold">{tx("Projects", "Projets")}</h3>
-          {cv.projects.map((project, index) => <div key={index} className="space-y-3 border-t py-3">{(["name", "description", "technologies"] as const).map((key) => <Field key={key} label={{ name: tx("Project", "Projet"), description: "Description", technologies: "Technologies" }[key]}><Textarea value={project[key]} onChange={(e) => update({ ...cv, projects: cv.projects.map((item, i) => i === index ? { ...item, [key]: e.target.value } : item) })} /></Field>)}</div>)}
+          <Button variant="outline" size="sm" onClick={() => update({ ...cv, projects: [...cv.projects, { name: "", description: "", technologies: "" }] })}>{tx("Add project", "Ajouter un projet")}</Button>
+          {cv.projects.map((project, index) => <div key={index} className="space-y-3 border-t py-3">{(["name", "description", "technologies"] as const).map((key) => <Field key={key} label={{ name: tx("Project", "Projet"), description: "Description", technologies: "Technologies" }[key]}><Textarea value={project[key]} onChange={(e) => update({ ...cv, projects: cv.projects.map((item, i) => i === index ? { ...item, [key]: e.target.value } : item) })} /></Field>)}<Button variant="ghost" size="sm" onClick={() => update({ ...cv, projects: cv.projects.filter((_, i) => i !== index) })}>{tx("Remove project", "Retirer le projet")}</Button></div>)}
         </TabsContent>
         <TabsContent value="preview" className="pt-4">{previewUrl ? <iframe title={tx("Aligned CV preview", "Aperçu du CV aligné")} src={previewUrl} className="h-[720px] max-h-[75vh] w-full rounded-md border bg-card" /> : <div className="flex min-h-52 items-center justify-center border bg-muted/40"><Button variant="outline" disabled={exporting} onClick={() => exportPdf(false)}><Eye className="mr-2 h-4 w-4" />{tx("Generate preview", "Générer l’aperçu")}</Button></div>}</TabsContent>
       </Tabs>
@@ -141,6 +151,8 @@ export function AlignCvWorkspace() {
         <label className="mr-auto flex max-w-lg items-center gap-2 text-sm"><Switch checked={confirmed} onCheckedChange={setConfirmed} />{tx("I have verified the CV facts and client requirements.", "J’ai vérifié les informations du CV et les exigences client.")}</label>
         <Button variant="outline" disabled={exporting} onClick={() => exportPdf(false)}><Eye className="mr-2 h-4 w-4" />{tx("Preview", "Aperçu")}</Button>
         <Button disabled={!confirmed || exporting} onClick={() => exportPdf(true)}>{exporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}{tx("Download PDF", "Télécharger PDF")}</Button>
+        {onDownloadDocx && <Button variant="outline" disabled={!confirmed || exporting} onClick={async () => { if (!cv) return; setExporting(true); try { await onDownloadDocx(cv, anonymous, language, branded); } catch { toast.error(tx("DOCX generation failed.", "La génération DOCX a échoué.")); } finally { setExporting(false); } }}>{tx("Download DOCX", "Télécharger DOCX")}</Button>}
+        {onSave && <Button disabled={!confirmed || exporting} onClick={() => exportPdf(false, true)}>{tx("Save to profile", "Enregistrer dans le profil")}</Button>}
       </div>
     </> : null}
   </div>;

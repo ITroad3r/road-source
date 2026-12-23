@@ -502,6 +502,7 @@ function CandidateDetail() {
                     </div>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
+                    <Button size="sm" variant="ghost" asChild><Link to="/talent-hub/generate/$cvId" params={{ cvId }} search={{ source: g.storage_path }}>{tx("Edit", "Modifier")}</Link></Button>
                     <Button size="sm" variant="ghost" onClick={() => openGenerated(g.storage_path)}>{tx("Open", "Ouvrir")}</Button>
                     <Button size="icon" variant="ghost" onClick={() => deleteGenerated(g.id, g.storage_path)}><Trash2 className="h-3.5 w-3.5" /></Button>
                   </div>

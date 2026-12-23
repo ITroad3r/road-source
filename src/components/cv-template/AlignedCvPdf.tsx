@@ -1,6 +1,6 @@
 import { Document, Page, View, Text, Image, StyleSheet } from "@react-pdf/renderer";
 import type { AlignedCv } from "@/lib/align-cv";
-import groupLogo from "@/assets/itroad-group.png.asset.json";
+import { consultingLogo } from "./consulting-logo";
 
 export type CvPalette = { header: string; accent: string; paper: string; sidebar: string; panel: string; ink: string; muted: string };
 export function readCvPalette(): CvPalette {
@@ -71,9 +71,9 @@ export function AlignedCvPdf({ cv, palette: c, language, anonymous, branded }: {
   const render = (blocks: Block[]) => blocks.filter((b) => b.text).map((b, i) => b.kind === "bullet"
     ? <View key={i} style={styles.bullet}><Text style={styles.dot}>•</Text><Text style={styles.bulletText}>{b.text}</Text></View>
     : <Text key={i} style={styles[b.kind]}>{b.text}</Text>);
-  return <Document title={anonymous ? "Candidate CV" : `${cv.full_name} — ${cv.role_title}`} author={branded ? "ITROAD GROUP" : ""}>
+  return <Document title={anonymous ? "Candidate CV" : `${cv.full_name} — ${cv.role_title}`} author={branded ? "ITROAD Consulting" : ""}>
     {Array.from({ length: Math.max(mainPages.length, sidePages.length) }, (_, i) => <Page key={i} size="A4" style={styles.page}>
-      <View style={styles.header}><View style={styles.identity}><Text style={styles.name}>{anonymous ? (fr ? "Profil candidat" : "Candidate profile") : cv.full_name}</Text><Text style={styles.role}>{cv.role_title}</Text></View>{branded ? <Image src={groupLogo.url} style={styles.logo} /> : null}</View>
+      <View style={styles.header}><View style={styles.identity}><Text style={styles.name}>{anonymous ? (fr ? "Profil candidat" : "Candidate profile") : cv.full_name}</Text><Text style={styles.role}>{cv.role_title}</Text></View>{branded ? <Image src={consultingLogo} style={styles.logo} /> : null}</View>
       <View style={styles.columns}><View style={styles.sidebar}>{render(sidePages[i] ?? [])}</View><View style={styles.main}>{render(mainPages[i] ?? [])}</View></View>
       <Text style={styles.footer}>{i + 1} / {Math.max(mainPages.length, sidePages.length)}</Text>
     </Page>)}

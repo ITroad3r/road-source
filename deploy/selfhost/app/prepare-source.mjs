@@ -25,11 +25,16 @@ let count = 0;
 for (const pointer of pointers(join(root, "src"))) {
   const name = pointer.slice(pointer.lastIndexOf("/") + 1, -suffix.length);
   const original = join(here, "assets", name);
-  if (!existsSync(original)) {
+  if (name === "itroad-consulting-logo.png") {
+    const source = readFileSync(join(root, "src", "components", "cv-template", "consulting-logo.ts"), "utf8");
+    const encoded = source.match(/data:image\/png;base64,([A-Za-z0-9+/=]+)/)?.[1];
+    if (!encoded) throw new Error("Missing portable Consulting logo");
+    writeFileSync(join(outDir, name), Buffer.from(encoded, "base64"));
+  } else if (!existsSync(original)) {
     console.error(`No bundled file for ${relative(root, pointer)}: add ${name} to deploy/selfhost/app/assets/.`);
     process.exit(1);
   }
-  copyFileSync(original, join(outDir, name));
+  if (name !== "itroad-consulting-logo.png") copyFileSync(original, join(outDir, name));
   const meta = JSON.parse(readFileSync(pointer, "utf8"));
   meta.url = `/selfhost-assets/${name}`;
   writeFileSync(pointer, `${JSON.stringify(meta, null, 2)}\n`);

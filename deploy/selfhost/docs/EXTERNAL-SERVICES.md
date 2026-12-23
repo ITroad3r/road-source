@@ -4,14 +4,15 @@ Everything else runs on your server. These are the outside parties.
 
 ## 1. OpenAI API — the built-in CV features ("CV Pipeline")
 
-"CV Pipeline" is not a separate product or service: it is the name for the app's three built-in
-CV features. All three run in the app's server code and call the same provider.
+"CV Pipeline" is not a separate product or service: it is the name for the app's built-in
+CV features. All run in the app's server code and call the same provider.
 
 | Feature | Where in the app | Server code |
 | --- | --- | --- |
 | CV reading (fills a Talent Hub record from an uploaded CV) | Talent Hub | `src/lib/api/cv-parser.functions.ts` |
 | Branded CV (ITROAD template from a Hub CV) | Talent Hub > Generate | `src/lib/api/cv-deep-parser.functions.ts` |
-| Align CV (CV + job specification → tailored, branded CV) | Align CV | `src/lib/align-cv.server.ts` |
+| Align CV (CV with optional job specification → original-language, branded CV) | Align CV / Generate ITROAD CV | `src/lib/align-cv.server.ts` |
+| Translate aligned CV (English/French, on explicit request) | Align CV / Generate ITROAD CV | `src/lib/cv-translation.server.ts` |
 
 - **Endpoint:** `POST https://api.openai.com/v1/responses`, from the app container only. The
   browser never sees the key. Provider selection and settings: `src/lib/ai-provider.ts`.
@@ -20,12 +21,13 @@ CV features. All three run in the app's server code and call the same provider.
   `OPENAI_PARSE_MODEL` can be added to `secrets/app.env` to use different models per task),
   `OPENAI_BASE_URL` (optional, for an OpenAI-compatible endpoint that implements the Responses API).
 - **What is sent:** the full content of the uploaded CV (PDF, Word or image) and, for Align CV,
-  the full job specification. These contain personal data of candidates. How OpenAI stores and
+  the optional job specification. Translation sends the current edited CV content, not the uploaded files,
+  using the same provider and alignment model settings. These contain personal data of candidates. How OpenAI stores and
   uses API data was not checked for this package: read OpenAI's own API data-usage and
   data-processing documentation and confirm it fits your obligations before going live.
 - **Account:** API usage is billed per request on an OpenAI Platform account. A ChatGPT
   subscription does not include API access.
-- **If it is unavailable or the key is missing:** the three features show an error; the rest of
+- **If it is unavailable or the key is missing:** the CV features show an error; the rest of
   the app is unaffected. Stored CVs stay in your own private storage.
 - **Lovable AI:** on Lovable hosting the same features use the Lovable AI Gateway through a
   platform-managed key that cannot be exported. The self-hosted installation sets

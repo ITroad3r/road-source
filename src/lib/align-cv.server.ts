@@ -6,8 +6,11 @@ import { workspaceResult } from "./cv-workspace";
 import { openAiModel, resolveAiProvider } from "./ai-provider";
 import { callOpenAiResponses } from "./ai-provider.server";
 import type { z } from "zod";
+import { z as schema } from "zod";
 
 type AlignCvInput = z.infer<typeof alignCvInputSchema>;
+const brandedOutput = schema.object({ source_language: schema.enum(["fr", "en"]), cv: alignedCvSchema });
+const alignedOutput = schema.object({ source_language: schema.enum(["fr", "en"]), result: alignmentResultSchema });
 
 // One request shape for both providers, so the prompt and documents can never drift apart.
 function alignRequest(data: AlignCvInput) {
@@ -16,19 +19,19 @@ function alignRequest(data: AlignCvInput) {
   if (!data.specification) return {
     instructions: BRAND_CV_PROMPT,
     input: [{ role: "user" as const, content: [
-      { type: "input_text" as const, text: "Copy the complete content of this CV into the structure without changing it." },
+      { type: "input_text" as const, text: "Detect the candidate CV's original language (fr/en) in source_language. Copy the complete content of this CV into cv without changing or translating it. Return JSON." },
       candidate,
     ] }],
-    text: { format: { type: "json_schema" as const, name: "branded_cv", strict: true, schema: zodToJsonSchema(alignedCvSchema, { $refStrategy: "none" }) } },
+    text: { format: { type: "json_schema" as const, name: "branded_cv", strict: true, schema: zodToJsonSchema(brandedOutput, { $refStrategy: "none" }) } },
   };
   return {
     instructions: ALIGN_CV_PROMPT,
     input: [{ role: "user" as const, content: [
-      { type: "input_text" as const, text: `Output language: ${data.language}. Target role: ${data.target_role || "Select the role evidenced by the source CV"}. First document: candidate CV. Second document: client specification.` },
+      { type: "input_text" as const, text: `Detect the FIRST document's original language (fr/en) in source_language. Write all result content in that same language, regardless of the client specification's language. Do not translate the candidate CV. Return JSON. Target role: ${data.target_role || "Select the role evidenced by the source CV"}. First document: candidate CV. Second document: client specification.` },
       candidate,
       { type: "input_file" as const, filename: data.specification.name, file_data: `data:application/pdf;base64,${data.specification.base64}` },
     ] }],
-    text: { format: { type: "json_schema" as const, name: "aligned_cv", strict: true, schema: zodToJsonSchema(alignmentResultSchema, { $refStrategy: "none" }) } },
+    text: { format: { type: "json_schema" as const, name: "aligned_cv", strict: true, schema: zodToJsonSchema(alignedOutput, { $refStrategy: "none" }) } },
   };
 }
 
@@ -40,12 +43,12 @@ function parseAlignment(output: string, brandingOnly: boolean) {
     return { ok: false as const, error: "invalid" as const };
   }
   if (brandingOnly) {
-    const cv = alignedCvSchema.safeParse(json);
-    return cv.success ? { ok: true as const, result: workspaceResult(cv.data) } : { ok: false as const, error: "invalid" as const };
+    const cv = brandedOutput.safeParse(json);
+    return cv.success ? { ok: true as const, result: workspaceResult(cv.data.cv), sourceLanguage: cv.data.source_language } : { ok: false as const, error: "invalid" as const };
   }
-  const result = alignmentResultSchema.safeParse(json);
+  const result = alignedOutput.safeParse(json);
   if (!result.success) return { ok: false as const, error: "invalid" as const };
-  return { ok: true as const, result: result.data };
+  return { ok: true as const, result: result.data.result, sourceLanguage: result.data.source_language };
 }
 
 // Self-hosted path: the server's own OpenAI key, same request as the managed gateway.

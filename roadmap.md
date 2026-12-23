@@ -11,3 +11,9 @@
 - [x] Candidate ticket CV button opens the latest generated ITROAD CV.
 - Not exercised: alignment with a job specification after this change, a stored-PDF candidate in Generate ITROAD CV, French screens, the self-hosted server.
 - [x] CV language defaults to the source document language and remains editable.
+
+# Source-language alignment and post-alignment translation
+- [x] Always align in the original CV language, independent of UI language.
+- [x] Add English/French content translation with original-version restore and safe failures.
+- [x] Verify translation, preserved facts, permissions and bilingual controls: real French→English translation and restore, French controls, 147 unit tests, clean security review.
+- Not exercised: real self-hosted OpenAI calls or French translation with the live provider.

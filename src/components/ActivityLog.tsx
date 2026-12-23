@@ -20,7 +20,6 @@ type Entry = {
   demand_id: string | null;
   cv_id: string | null;
   demand_candidate_id: string | null;
-  profiles?: { full_name: string | null; email: string } | null;
 };
 
 type Scope = { demandId?: string; cvId?: string };
@@ -32,12 +31,24 @@ export function ActivityLog({ scope, currentUserId }: { scope: Scope; currentUse
 
   const queryKey = ["activity-log", scope.demandId ?? null, scope.cvId ?? null];
 
-  const { data: entries, isLoading } = useQuery({
+  // Author names come from the team lookup: notes have no direct link to profiles,
+  // and Sourceurs cannot read other people's profiles.
+  const { data: names } = useQuery({
+    queryKey: ["team-member-names"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("list_team_members");
+      if (error) throw error;
+      return new Map((data ?? []).map((m) => [m.id, m.full_name]));
+    },
+    staleTime: 5 * 60_000,
+  });
+
+  const { data: entries, isLoading, isError } = useQuery({
     queryKey,
     queryFn: async () => {
       let q = supabase
         .from("activity_log")
-        .select("*, profiles:author_id(full_name, email)")
+        .select("*")
         .order("created_at", { ascending: false })
         .limit(200);
       if (scope.demandId) q = q.eq("demand_id", scope.demandId);
@@ -105,13 +116,17 @@ export function ActivityLog({ scope, currentUserId }: { scope: Scope; currentUse
 
         <div className="relative pl-5 border-l space-y-4">
           {isLoading && <p className="text-sm text-muted-foreground">{tx("Loading…", "Chargement…")}</p>}
-          {!isLoading && (entries?.length ?? 0) === 0 && (
+          {isError && (
+            <p className="text-sm text-destructive">{tx("Notes could not be loaded. Please refresh the page.", "Impossible de charger les notes. Veuillez actualiser la page.")}</p>
+          )}
+          {!isLoading && !isError && (entries?.length ?? 0) === 0 && (
             <p className="text-sm text-muted-foreground">{tx("No activity yet.", "Aucune activité pour le moment.")}</p>
           )}
           {entries?.map((e) => (
             <TimelineItem
               key={e.id}
               entry={e}
+              authorName={e.author_id ? (names?.get(e.author_id) ?? null) : null}
               canDelete={e.author_id === currentUserId}
               onDelete={() => deleteEntry.mutate(e.id)}
             />
@@ -124,15 +139,17 @@ export function ActivityLog({ scope, currentUserId }: { scope: Scope; currentUse
 
 function TimelineItem({
   entry,
+  authorName,
   canDelete,
   onDelete,
 }: {
   entry: Entry;
+  authorName: string | null;
   canDelete: boolean;
   onDelete: () => void;
 }) {
   const { tx } = useTx();
-  const author = entry.profiles?.full_name || entry.profiles?.email || tx("System", "Système");
+  const author = authorName || (entry.author_id ? tx("Team member", "Membre de l'équipe") : tx("System", "Système"));
   const Icon = entry.kind === "note" ? MessageSquare : entry.kind === "pipeline_added" ? UserPlus : ArrowRight;
 
   return (
@@ -140,7 +157,7 @@ function TimelineItem({
       <div className="absolute -left-[1.625rem] top-1 h-3 w-3 rounded-full bg-primary ring-4 ring-background" />
       <div className="flex items-start justify-between gap-2">
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
             <Icon className="h-3 w-3" />
             <span className="font-medium text-foreground">{author}</span>
             <Badge variant="secondary" className="text-[10px] py-0 h-4 capitalize">

@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { MessageSquareText } from "lucide-react";
+import { useTx } from "@/hooks/use-tx";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -37,6 +40,30 @@ export function CandidateDecisions({ row, roles, onChanged, compact }: { row: De
   const [action, setAction] = useState<Action>(null);
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showNotes, setShowNotes] = useState(false);
+  const { tx, locale } = useTx();
+  const qc = useQueryClient();
+  const review = useQuery({
+    queryKey: ["candidate-review-notes", row.id],
+    enabled: showNotes,
+    queryFn: async () => {
+      const [{ data, error }, team] = await Promise.all([
+        supabase
+          .from("demand_candidates")
+          .select("qualification_status, qualification_notes, qualified_by, qualified_at, final_decision, decision_notes, decided_by, decided_at")
+          .eq("id", row.id)
+          .single(),
+        supabase.rpc("list_team_members"),
+      ]);
+      if (error) throw error;
+      const names = new Map((team.data ?? []).map((m) => [m.id, m.full_name]));
+      return {
+        ...data,
+        qualifiedByName: data.qualified_by ? (names.get(data.qualified_by) ?? null) : null,
+        decidedByName: data.decided_by ? (names.get(data.decided_by) ?? null) : null,
+      };
+    },
+  });
   const canQualify = can(roles, "pipeline.qualify");
   const canDecide = can(roles, "pipeline.finalDecision");
   const blocker = finalApprovalBlocker(row.qualification_status, row.tjm_status, row.comp);
@@ -52,19 +79,27 @@ export function CandidateDecisions({ row, roles, onChanged, compact }: { row: De
     if (error) return toast.error(error.message);
     toast.success(t("decisions.saved"));
     setAction(null); setNotes(""); onChanged();
+    qc.invalidateQueries({ queryKey: ["candidate-review-notes", row.id] });
   }
 
   const size = compact ? "h-6 px-2 text-[11px]" : "h-7 px-2 text-xs";
   return (
     <div className="space-y-1.5" onClick={(e) => e.stopPropagation()}>
-      <div className="flex flex-wrap gap-1">
+      <button
+        type="button"
+        className="flex flex-wrap items-center gap-1 rounded-md text-left cursor-pointer hover:opacity-80 focus-visible:outline-2 focus-visible:outline-ring"
+        onClick={() => setShowNotes(true)}
+        aria-label={tx("View review comments", "Voir les commentaires de revue")}
+        title={tx("View review comments", "Voir les commentaires de revue")}
+      >
         <Badge variant="outline" className={`text-[10px] ${Q_COLORS[row.qualification_status]}`}>
           {t(`decisions.q.${row.qualification_status}`)}
         </Badge>
         <Badge variant="outline" className={`text-[10px] ${D_COLORS[row.final_decision]}`}>
           {t(`decisions.d.${row.final_decision}`)}
         </Badge>
-      </div>
+        <MessageSquareText className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+      </button>
       {canQualify && readyForHrbp(row.stage) && row.final_decision === "pending" && (
         <div className="flex flex-wrap gap-1">
           <Button size="sm" variant="outline" className={size} onClick={() => setAction({ field: "qualification", value: "qualified" })}>{t("decisions.qualify")}</Button>
@@ -96,6 +131,56 @@ export function CandidateDecisions({ row, roles, onChanged, compact }: { row: De
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={showNotes} onOpenChange={setShowNotes}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>{tx("Review comments", "Commentaires de revue")}</DialogTitle></DialogHeader>
+          {review.isLoading && <p className="text-sm text-muted-foreground">{tx("Loading…", "Chargement…")}</p>}
+          {review.isError && <p className="text-sm text-destructive">{tx("Comments could not be loaded.", "Impossible de charger les commentaires.")}</p>}
+          {review.data && (
+            <div className="space-y-3">
+              <ReviewNote
+                title={tx("HRBP — qualification", "HRBP — qualification")}
+                badge={<Badge variant="outline" className={`text-[10px] ${Q_COLORS[review.data.qualification_status]}`}>{t(`decisions.q.${review.data.qualification_status}`)}</Badge>}
+                author={review.data.qualifiedByName}
+                at={review.data.qualified_at}
+                note={review.data.qualification_notes}
+                decided={review.data.qualification_status !== "pending"}
+                locale={locale}
+              />
+              <ReviewNote
+                title={tx("Operations — candidate approval", "Opérations — approbation du candidat")}
+                badge={<Badge variant="outline" className={`text-[10px] ${D_COLORS[review.data.final_decision]}`}>{t(`decisions.d.${review.data.final_decision}`)}</Badge>}
+                author={review.data.decidedByName}
+                at={review.data.decided_at}
+                note={review.data.decision_notes}
+                decided={review.data.final_decision !== "pending"}
+                locale={locale}
+              />
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function ReviewNote({ title, badge, author, at, note, decided, locale }: { title: string; badge: ReactNode; author: string | null; at: string | null; note: string | null; decided: boolean; locale: string }) {
+  const { tx } = useTx();
+  return (
+    <div className="rounded-md border p-3 space-y-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-medium">{title}</p>
+        {badge}
+      </div>
+      {decided && (author || at) && (
+        <p className="text-xs text-muted-foreground">
+          {[author, at ? new Date(at).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short" }) : null].filter(Boolean).join(" · ")}
+        </p>
+      )}
+      <p className={`text-sm whitespace-pre-wrap ${note ? "" : "text-muted-foreground"}`}>
+        {note || (decided ? tx("No comment was added.", "Aucun commentaire ajouté.") : tx("Not reviewed yet.", "Pas encore examiné."))}
+      </p>
     </div>
   );
 }
